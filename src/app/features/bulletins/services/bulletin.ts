@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Bulletin, CompletBulletinRequest } from '../../../core/models/bulletin';
+import { Bulletin, BulletinInfos, CompletBulletinRequest, DecisionsRequest, LigneDecision } from '../../../core/models/bulletin';
 import { environment } from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -19,5 +19,17 @@ export class BulletinService {
   }
   genererPdf(request: CompletBulletinRequest): Observable<Blob> {
     return this.http.post(`${this.apiUrl}/generer-pdf`, request, { responseType: 'blob' });
+  }
+  getInfos(eleveId: number, trimestre: string, anneeScolaire: string): Observable<BulletinInfos> {
+    return this.http.get<BulletinInfos>(`${this.apiUrl}/infos`, { params: { eleveId: eleveId.toString(), trimestre, anneeScolaire } });
+  }
+  enregistrerInfos(request: CompletBulletinRequest): Observable<BulletinInfos> {
+    return this.http.put<BulletinInfos>(`${this.apiUrl}/infos`, request);
+  }
+  getDecisions(classeId: number, trimestre: string, anneeScolaire: string): Observable<LigneDecision[]> {
+    return this.http.get<LigneDecision[]>(`${this.apiUrl}/decisions`, { params: { classeId: classeId.toString(), trimestre, anneeScolaire } });
+  }
+  enregistrerDecisions(request: DecisionsRequest): Observable<LigneDecision[]> {
+    return this.http.put<LigneDecision[]>(`${this.apiUrl}/decisions`, request);
   }
 }

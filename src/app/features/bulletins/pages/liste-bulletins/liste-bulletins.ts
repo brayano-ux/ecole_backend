@@ -4,9 +4,13 @@ import { CommonModule } from '@angular/common';
 import { BulletinService } from '../../services/bulletin';
 import { EleveService } from '../../../eleves/services/eleve';
 import { ClasseService } from '../../../classes/services/classe';
+import { AnneeService } from '../../../../core/services/annee';
+import { TokenService } from '../../../../core/services/token';
 import { Eleve } from '../../../../core/models/eleve';
 import { Classe } from '../../../../core/models/classe';
-import { Bulletin } from '../../../../core/models/bulletin';
+import { AnneeScolaire, TRIMESTRES } from '../../../../core/models/annee-scolaire';
+import { Bulletin, BulletinInfos, DECISIONS_FIN_ANNEE, LigneDecision } from '../../../../core/models/bulletin';
+import { messageErreur, messageErreurBlob, telechargerBlob } from '../../../../core/utils/erreur';
 
 @Component({
   selector: 'app-liste-bulletins',
@@ -20,82 +24,156 @@ export default class ListeBulletins implements OnInit {
   private bulletinService = inject(BulletinService);
   private eleveService = inject(EleveService);
   private classeService = inject(ClasseService);
+  private anneeService = inject(AnneeService);
+  private tokenService = inject(TokenService);
+
+  trimestres = TRIMESTRES;
+  decisionsPossibles = [...DECISIONS_FIN_ANNEE, 'Travail satisfaisant', 'Doit fournir plus d\'efforts', 'Avertissement travail', 'Blâme'];
+  /** Seule la direction enregistre les décisions (règle aussi appliquée par le serveur). */
+  peutDecider = this.tokenService.hasRole('ADMIN', 'DIRECTEUR');
 
   eleves = signal<Eleve[]>([]);
   classes = signal<Classe[]>([]);
+  annees = signal<AnneeScolaire[]>([]);
   bulletin = signal<Bulletin | null>(null);
+  infos = signal<BulletinInfos | null>(null);
   loading = false;
   generatingPdf = false;
   generatingZip = false;
   errorMessage = '';
+  infoMessage = '';
 
   rechercheForm = this.fb.nonNullable.group({
-    eleveId: [0, Validators.required],
+    eleveId: [0, [Validators.required, Validators.min(1)]],
     trimestre: ['Trimestre 1', Validators.required],
-    anneeScolaire: ['2026-2027', Validators.required]
+    anneeScolaire: ['', Validators.required]
   });
 
-  complementForm = this.fb.nonNullable.group({
-    absencesJustifiees: [0],
-    absencesNonJustifiees: [0],
-    retards: [0],
+  complementForm = this.fb.group({
+    absencesJustifiees: [null as number | null, Validators.min(0)],
+    absencesNonJustifiees: [null as number | null, Validators.min(0)],
+    retards: [0, Validators.min(0)],
     discipline: ['Aucune sanction.'],
     appreciationGenerale: [''],
-    decision: ['ADMIS(E) EN CLASSE SUPÉRIEURE']
+    decision: ['']
   });
 
   classeForm = this.fb.nonNullable.group({
     classeId: [0, [Validators.required, Validators.min(1)]],
     trimestre: ['Trimestre 1', Validators.required],
-    anneeScolaire: ['2026-2027', Validators.required]
+    anneeScolaire: ['', Validators.required]
   });
+
+  decisionForm = this.fb.nonNullable.group({
+    classeId: [0, [Validators.required, Validators.min(1)]],
+    trimestre: ['Trimestre 3', Validators.required],
+    anneeScolaire: ['', Validators.required]
+  });
+
+  lignesDecision = signal<LigneDecision[]>([]);
+  decisionsSaisies: Record<number, string> = {};
+  chargementDecisions = false;
+  decisionError = '';
+  decisionSucces = '';
 
   ngOnInit() {
     this.eleveService.getAll().subscribe(data => this.eleves.set(data));
     this.classeService.getAll().subscribe(data => this.classes.set(data));
+    this.anneeService.liste().subscribe(a => this.annees.set(a));
+    this.anneeService.courante().subscribe(a => {
+      const annee = { anneeScolaire: a.libelle };
+      this.rechercheForm.patchValue(annee);
+      this.classeForm.patchValue(annee);
+      this.decisionForm.patchValue(annee);
+      const t = this.trimestreCourant(a);
+      this.rechercheForm.patchValue({ trimestre: t });
+      this.classeForm.patchValue({ trimestre: t });
+    });
+  }
+
+  /** Trimestre en cours d'après les dates de l'année. */
+  private trimestreCourant(a: AnneeScolaire): string {
+    const auj = new Date().toISOString().slice(0, 10);
+    if (auj <= a.finTrimestre1) return 'Trimestre 1';
+    if (auj <= a.finTrimestre2) return 'Trimestre 2';
+    return 'Trimestre 3';
   }
 
   genererApercu() {
     if (this.rechercheForm.invalid) return;
-
     this.loading = true;
     this.errorMessage = '';
+    this.infoMessage = '';
     this.bulletin.set(null);
-
+    this.infos.set(null);
     const { eleveId, trimestre, anneeScolaire } = this.rechercheForm.getRawValue();
-
     this.bulletinService.getBulletin(eleveId, trimestre, anneeScolaire).subscribe({
       next: (data) => {
         this.bulletin.set(data);
         this.loading = false;
+        this.chargerInfos();
       },
-      error: () => {
-        this.errorMessage = "Impossible de générer ce bulletin (vérifie que l'élève a des notes et une inscription pour cette période).";
+      error: (err) => {
+        this.errorMessage = messageErreur(err, "Impossible de générer ce bulletin (vérifiez que l'élève est inscrit et a des notes pour cette période).");
         this.loading = false;
       }
     });
   }
 
-  telechargerPdf() {
+  /** Préremplit le conseil de classe avec ce qui est enregistré, sinon avec les absences relevées. */
+  private chargerInfos() {
     const { eleveId, trimestre, anneeScolaire } = this.rechercheForm.getRawValue();
-    const complements = this.complementForm.getRawValue();
-
-    this.generatingPdf = true;
-
-    this.bulletinService.genererPdf({
-      eleveId, trimestre, anneeScolaire, ...complements
-    }).subscribe({
-      next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bulletin-${this.bulletin()?.eleveNomComplet ?? 'eleve'}.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-        this.generatingPdf = false;
+    this.bulletinService.getInfos(eleveId, trimestre, anneeScolaire).subscribe({
+      next: (inf) => {
+        this.infos.set(inf);
+        this.complementForm.reset({
+          absencesJustifiees: inf.absencesJustifiees ?? inf.heuresJustifieesRelevees,
+          absencesNonJustifiees: inf.absencesNonJustifiees ?? inf.heuresNonJustifieesRelevees,
+          retards: inf.retards ?? 0,
+          discipline: inf.discipline || 'Aucune sanction.',
+          appreciationGenerale: inf.appreciationGenerale ?? '',
+          decision: inf.decision ?? ''
+        });
       },
-      error: () => {
-        this.errorMessage = "Échec de la génération du PDF.";
+      error: () => {}
+    });
+  }
+
+  private requeteComplete() {
+    const { eleveId, trimestre, anneeScolaire } = this.rechercheForm.getRawValue();
+    const c = this.complementForm.getRawValue();
+    return {
+      eleveId, trimestre, anneeScolaire,
+      absencesJustifiees: c.absencesJustifiees,
+      absencesNonJustifiees: c.absencesNonJustifiees,
+      retards: c.retards ?? 0,
+      discipline: c.discipline ?? '',
+      appreciationGenerale: c.appreciationGenerale ?? '',
+      decision: c.decision ?? ''
+    };
+  }
+
+  enregistrerInfos() {
+    this.errorMessage = '';
+    this.infoMessage = '';
+    this.bulletinService.enregistrerInfos(this.requeteComplete()).subscribe({
+      next: (inf) => { this.infos.set(inf); this.infoMessage = 'Informations du conseil enregistrées.'; },
+      error: (err) => this.errorMessage = messageErreur(err, "Échec de l'enregistrement.")
+    });
+  }
+
+  telechargerPdf() {
+    this.generatingPdf = true;
+    this.errorMessage = '';
+    this.infoMessage = '';
+    this.bulletinService.genererPdf(this.requeteComplete()).subscribe({
+      next: (blob) => {
+        telechargerBlob(blob, `bulletin-${this.bulletin()?.eleveNomComplet ?? 'eleve'}.pdf`);
+        this.generatingPdf = false;
+        this.chargerInfos();
+      },
+      error: async (err) => {
+        this.errorMessage = await messageErreurBlob(err, 'Échec de la génération du PDF.');
         this.generatingPdf = false;
       }
     });
@@ -103,24 +181,66 @@ export default class ListeBulletins implements OnInit {
 
   genererBulletinsClasse() {
     if (this.classeForm.invalid) return;
-
     const { classeId, trimestre, anneeScolaire } = this.classeForm.getRawValue();
     this.generatingZip = true;
-
-    this.bulletinService.genererPdfClasse(classeId, trimestre, anneeScolaire).subscribe({
+    this.errorMessage = '';
+    this.bulletinService.genererPdfClasse(Number(classeId), trimestre, anneeScolaire).subscribe({
       next: (blob) => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `bulletins-classe.zip`;
-        a.click();
-        window.URL.revokeObjectURL(url);
+        const classe = this.classes().find(c => c.id === Number(classeId))?.nom ?? 'classe';
+        telechargerBlob(blob, `bulletins-${classe}-${trimestre}.zip`.replace(/\s+/g, '-'));
         this.generatingZip = false;
       },
-      error: () => {
-        this.errorMessage = "Échec de la génération des bulletins de la classe.";
+      error: async (err) => {
+        this.errorMessage = await messageErreurBlob(err, 'Échec de la génération des bulletins de la classe.');
         this.generatingZip = false;
       }
+    });
+  }
+
+  chargerDecisions() {
+    if (this.decisionForm.invalid) return;
+    const { classeId, trimestre, anneeScolaire } = this.decisionForm.getRawValue();
+    this.chargementDecisions = true;
+    this.decisionError = '';
+    this.decisionSucces = '';
+    this.bulletinService.getDecisions(Number(classeId), trimestre, anneeScolaire).subscribe({
+      next: (lignes) => this.afficherDecisions(lignes),
+      error: (err) => {
+        this.chargementDecisions = false;
+        this.lignesDecision.set([]);
+        this.decisionError = messageErreur(err, 'Impossible de charger les décisions.');
+      }
+    });
+  }
+
+  private afficherDecisions(lignes: LigneDecision[]) {
+    this.chargementDecisions = false;
+    this.lignesDecision.set(lignes);
+    this.decisionsSaisies = {};
+    lignes.forEach(l => this.decisionsSaisies[l.eleveId] = l.decision ?? '');
+    if (lignes.length === 0) this.decisionError = 'Aucun élève inscrit dans cette classe pour cette année.';
+  }
+
+  /** Préremplit les décisions vides : moyenne ≥ 10 → admis, sinon redouble. */
+  proposerDecisions() {
+    for (const l of this.lignesDecision()) {
+      if (this.decisionsSaisies[l.eleveId]) continue;
+      if (l.moyenneGenerale === null) continue;
+      this.decisionsSaisies[l.eleveId] = l.moyenneGenerale >= 10 ? DECISIONS_FIN_ANNEE[0] : DECISIONS_FIN_ANNEE[1];
+    }
+    this.lignesDecision.set([...this.lignesDecision()]);
+  }
+
+  enregistrerDecisions() {
+    const { classeId, trimestre, anneeScolaire } = this.decisionForm.getRawValue();
+    this.decisionError = '';
+    this.decisionSucces = '';
+    this.bulletinService.enregistrerDecisions({
+      classeId: Number(classeId), trimestre, anneeScolaire,
+      decisions: this.lignesDecision().map(l => ({ eleveId: l.eleveId, decision: this.decisionsSaisies[l.eleveId] ?? '' }))
+    }).subscribe({
+      next: (lignes) => { this.afficherDecisions(lignes); this.decisionSucces = 'Décisions enregistrées.'; },
+      error: (err) => this.decisionError = messageErreur(err, "Échec de l'enregistrement des décisions.")
     });
   }
 }

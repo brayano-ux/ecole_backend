@@ -1,1 +1,36 @@
-<p>parametres works!</p>
+<div class="page max-w-3xl">
+  <div class="carte">
+    <h1 class="titre-page">Mon profil</h1>
+    @if (compte(); as c) {
+    <dl class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+      <div><dt class="text-slate-500">Nom</dt><dd class="font-semibold text-slate-900">{{ c.nom }}</dd></div>
+      <div><dt class="text-slate-500">Email</dt><dd class="font-semibold text-slate-900">{{ c.email }}</dd></div>
+      <div><dt class="text-slate-500">Rôle</dt><dd class="font-semibold text-slate-900">{{ libelleRole(c.role) }}</dd></div>
+    </dl>
+    }
+  </div>
+
+  <form id="mot-de-passe" [formGroup]="form" (ngSubmit)="changer()" class="carte space-y-4" novalidate>
+    <h2 class="text-base font-semibold text-slate-900">Changer mon mot de passe</h2>
+    @if (errorMessage()) { <div class="alerte-erreur" role="alert">{{ errorMessage() }}</div> }
+    @if (successMessage()) { <div class="alerte-succes" role="status">{{ successMessage() }}</div> }
+    <div>
+      <label class="etiquette" for="ancien">Mot de passe actuel</label>
+      <input id="ancien" type="password" class="champ" formControlName="ancienMotDePasse" autocomplete="current-password" />
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label class="etiquette" for="nouveau">Nouveau mot de passe</label>
+        <input id="nouveau" type="password" class="champ" formControlName="nouveauMotDePasse" autocomplete="new-password" placeholder="8 caractères minimum" />
+      </div>
+      <div>
+        <label class="etiquette" for="confirmation">Confirmation</label>
+        <input id="confirmation" type="password" class="champ" formControlName="confirmation" autocomplete="new-password" />
+      </div>
+    </div>
+    @if (form.hasError('differents')) { <p class="text-xs text-red-600">Les deux mots de passe ne correspondent pas.</p> }
+    <div class="flex justify-end">
+      <button type="submit" class="btn-primaire" [disabled]="form.invalid || saving()">Changer le mot de passe</button>
+    </div>
+  </form>
+</div>

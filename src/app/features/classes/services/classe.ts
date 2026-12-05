@@ -13,9 +13,12 @@ export class ClasseService {
   getAll(): Observable<Classe[]> {
     return this.http.get<Classe[]>(this.apiUrl);
   }
-  getEleves(classeId: number, anneeScolaire: string): Observable<Eleve[]> {
-    const params = { anneeScolaire };
+  getEleves(classeId: number, anneeScolaire?: string): Observable<Eleve[]> {
+    const params: Record<string, string> = anneeScolaire ? { anneeScolaire } : {};
     return this.http.get<Eleve[]>(`${this.apiUrl}/${classeId}/eleves`, { params });
+  }
+  getNiveaux(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/niveaux`);
   }
   getById(id: number): Observable<Classe> {
     return this.http.get<Classe>(`${this.apiUrl}/${id}`);

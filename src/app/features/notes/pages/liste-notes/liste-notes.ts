@@ -5,6 +5,9 @@ import { NoteService } from '../../services/note';
 import { ClasseService } from '../../../classes/services/classe';
 import { Note, SEQUENCES } from '../../../../core/models/note';
 import { Classe } from '../../../../core/models/classe';
+import { AnneeService } from '../../../../core/services/annee';
+import { AnneeScolaire } from '../../../../core/models/annee-scolaire';
+import { messageErreur } from '../../../../core/utils/erreur';
 
 @Component({
   selector: 'app-liste-notes',
@@ -18,13 +21,18 @@ export class ListeNotes implements OnInit {
   private noteService = inject(NoteService);
   private classeService = inject(ClasseService);
 
+  private anneeService = inject(AnneeService);
   sequences = SEQUENCES;
+  annees = signal<AnneeScolaire[]>([]);
+  enEdition = signal<number | null>(null);
+  actionError = signal('');
   classes = signal<Classe[]>([]);
   notes = signal<Note[]>([]);
   loading = signal(true);
   errorMessage = signal('');
 
   filtreForm = this.fb.nonNullable.group({
+    anneeScolaire: [''],
     classeId: [0],
     sequence: [''],
     nom: ['']
@@ -32,28 +40,57 @@ export class ListeNotes implements OnInit {
 
   ngOnInit() {
     this.classeService.getAll().subscribe(data => this.classes.set(data));
-    this.chargerNotes();
+    this.anneeService.liste().subscribe(a => this.annees.set(a));
+    this.anneeService.courante().subscribe({
+      next: (a) => { this.filtreForm.patchValue({ anneeScolaire: a.libelle }); this.chargerNotes(); },
+      error: () => this.chargerNotes()
+    });
   }
 
   chargerNotes() {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    const { classeId, sequence, nom } = this.filtreForm.getRawValue();
+    const { classeId, sequence, nom, anneeScolaire } = this.filtreForm.getRawValue();
 
     this.noteService.getAll({
       classeId: classeId || undefined,
       sequence: sequence || undefined,
-      nom: nom || undefined
+      nom: nom || undefined,
+      anneeScolaire: anneeScolaire || undefined
     }).subscribe({
       next: (data) => {
         this.notes.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les notes.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les notes.'));
         this.loading.set(false);
       }
+    });
+  }
+
+  valeurSaisie = '';
+
+  commencerEdition(note: Note) {
+    this.valeurSaisie = String(note.valeur);
+    this.enEdition.set(note.id);
+  }
+
+  enregistrerNote(note: Note) {
+    const saisie = String(this.valeurSaisie).trim();
+    const valeur = Number(saisie.replace(',', '.'));
+    if (saisie === '' || isNaN(valeur) || valeur < 0 || valeur > 20) {
+      this.actionError.set('La note doit être comprise entre 0 et 20.');
+      return;
+    }
+    this.actionError.set('');
+    this.noteService.update(note.id, {
+      eleveId: note.eleveId, matiereId: note.matiereId, valeur,
+      sequence: note.sequence, anneeScolaire: note.anneeScolaire
+    }).subscribe({
+      next: (n) => { this.notes.update(l => l.map(x => x.id === n.id ? n : x)); this.enEdition.set(null); },
+      error: (err) => this.actionError.set(messageErreur(err, 'Échec de la modification.'))
     });
   }
 
@@ -61,7 +98,7 @@ export class ListeNotes implements OnInit {
     if (!confirm('Supprimer cette note ?')) return;
     this.noteService.delete(id).subscribe({
       next: () => this.notes.update(liste => liste.filter(n => n.id !== id)),
-      error: () => this.errorMessage.set('Échec de la suppression.')
+      error: (err) => this.actionError.set(messageErreur(err, 'Échec de la suppression.'))
     });
   }
 }

@@ -101,10 +101,16 @@
 
       <div class="space-y-2">
         <label for="anneeScolaire" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Année scolaire</label>
-        <input id="anneeScolaire" type="text" formControlName="anneeScolaire" placeholder="Ex: 2025-2026"
-               class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" />
+        <select id="anneeScolaire" formControlName="anneeScolaire" (change)="onClasseChange()"
+                class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+          @for (a of annees(); track a.id) { <option [value]="a.libelle">{{ a.libelle }}{{ a.courante ? ' (courante)' : '' }}</option> }
+        </select>
       </div>
     </div>
+
+    @if (successMessage) {
+    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-sm" role="status">{{ successMessage }}</div>
+    }
 
     <!-- Alerte d'erreur -->
     @if (errorMessage) {

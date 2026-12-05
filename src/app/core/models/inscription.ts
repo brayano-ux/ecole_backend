@@ -6,11 +6,19 @@ export interface Inscription {
   classeNom: string;
   anneeScolaire: string;
   dateInscription: string;
+  redoublant: boolean;
 }
 
 export interface InscriptionRequest {
   eleveId: number;
   classeId: number;
+  anneeScolaire?: string;
+  dateInscription?: string;
+  redoublant: boolean;
+}
+
+export interface InscriptionLotRequest {
+  classeId: number;
   anneeScolaire: string;
-  dateInscription: string;
+  eleves: { eleveId: number; redoublant: boolean }[];
 }

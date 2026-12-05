@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { messageErreur, messageErreurBlob } from '../../../../core/utils/erreur';
 import { RecetteService } from '../../services/recette';
 import { Recette } from '../../../../core/models/recette';
 
@@ -16,6 +17,8 @@ export class ListeRecettes implements OnInit {
   recettes = signal<Recette[]>([]);
   loading = signal(true);
   errorMessage = signal('');
+  /** Erreur d'une action (suppression...) affichée au-dessus de la liste */
+  actionError = signal('');
 
   totalMontant = () => this.recettes().reduce((sum, r) => sum + r.montant, 0);
 
@@ -25,8 +28,8 @@ export class ListeRecettes implements OnInit {
         this.recettes.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les recettes.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les recettes.'));
         this.loading.set(false);
       }
     });
@@ -36,7 +39,7 @@ export class ListeRecettes implements OnInit {
     if (!confirm('Supprimer cette recette ?')) return;
     this.recetteService.delete(id).subscribe({
       next: () => this.recettes.update(liste => liste.filter(r => r.id !== id)),
-      error: () => this.errorMessage.set('Échec de la suppression.')
+      error: (err) => this.actionError.set(messageErreur(err, 'Échec de la suppression.'))
     });
   }
 }

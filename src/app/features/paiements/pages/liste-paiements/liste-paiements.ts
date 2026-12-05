@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { messageErreur, messageErreurBlob } from '../../../../core/utils/erreur';
 import { PaiementService } from '../../services/paiement';
 import { Paiement } from '../../../../core/models/paiement';
 
@@ -16,6 +17,8 @@ export class ListePaiements implements OnInit {
   paiements = signal<Paiement[]>([]);
   loading = signal(true);
   errorMessage = signal('');
+  /** Erreur d'une action (suppression...) affichée au-dessus de la liste */
+  actionError = signal('');
 
   totalMontant = () => this.paiements().reduce((sum, p) => sum + p.montant, 0);
 
@@ -25,8 +28,8 @@ export class ListePaiements implements OnInit {
         this.paiements.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les paiements.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les paiements.'));
         this.loading.set(false);
       }
     });
@@ -41,14 +44,14 @@ export class ListePaiements implements OnInit {
         a.click();
         window.URL.revokeObjectURL(url);
       },
-      error: () => this.errorMessage.set('Échec de la génération du reçu.')
+      error: async (err) => this.actionError.set(await messageErreurBlob(err, 'Échec de la génération du reçu.'))
     });
   }
   supprimer(id: number) {
     if (!confirm('Supprimer ce paiement ?')) return;
     this.paiementService.delete(id).subscribe({
       next: () => this.paiements.update(liste => liste.filter(p => p.id !== id)),
-      error: () => this.errorMessage.set('Échec de la suppression.')
+      error: (err) => this.actionError.set(messageErreur(err, 'Échec de la suppression.'))
     });
   }
 }

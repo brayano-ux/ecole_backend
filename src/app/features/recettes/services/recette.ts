@@ -17,6 +17,12 @@ export class RecetteService {
     return this.http.post<Recette>(this.apiUrl, recette);
   }
 
+  getById(id: number): Observable<Recette> {
+    return this.http.get<Recette>(`${this.apiUrl}/${id}`);
+  }
+  update(id: number, recette: RecetteRequest): Observable<Recette> {
+    return this.http.put<Recette>(`${this.apiUrl}/${id}`, recette);
+  }
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EnseignantService } from '../../services/enseignant';
@@ -30,8 +31,8 @@ export class ListeEnseignants implements OnInit {
         this.enseignants.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les enseignants.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les enseignants.'));
         this.loading.set(false);
       }
     });
@@ -44,8 +45,8 @@ export class ListeEnseignants implements OnInit {
       next: () => {
         this.enseignants.update(liste => liste.filter(e => e.id !== id));
       },
-      error: () => {
-        this.errorMessage.set('Échec de la suppression.');
+      error: (err) => {
+        alert(messageErreur(err, 'Échec de la suppression.'));
       }
     });
   }

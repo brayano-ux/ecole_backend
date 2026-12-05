@@ -60,6 +60,18 @@
                  class="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white rounded-xl border border-slate-200 shadow-sm transition-all duration-150 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 placeholder:text-slate-400 placeholder:font-normal" />
         </div>
 
+        <!-- Professeur principal -->
+        <div class="space-y-1.5 sm:col-span-2">
+          <label for="pp" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Professeur principal</label>
+          <select id="pp" formControlName="professeurPrincipalId"
+                  class="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white rounded-xl border border-slate-200 shadow-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+            <option [ngValue]="null">— Aucun —</option>
+            @for (e of enseignants(); track e.id) { <option [ngValue]="e.id">{{ e.prenom }} {{ e.nom }}{{ e.matiere ? ' (' + e.matiere + ')' : '' }}</option> }
+          </select>
+          <p class="text-xs text-slate-500">Son nom apparaît sur les bulletins de la classe.</p>
+        </div>
+
+
       </div>
     </div>
 

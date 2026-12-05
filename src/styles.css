@@ -1,3 +1,28 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* Classes communes des pages de gestion */
+@layer components {
+  .page { @apply p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto; }
+  .carte { @apply bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80; }
+  .titre-page { @apply text-2xl font-bold tracking-tight text-slate-900; }
+  .sous-titre { @apply text-sm text-slate-500 mt-1; }
+  .champ { @apply w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:opacity-60; }
+  .etiquette { @apply block text-sm font-medium text-slate-700 mb-1.5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 font-medium text-sm rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer; }
+  .btn-primaire { @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 font-medium text-sm rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm; }
+  .btn-secondaire { @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 font-medium text-sm rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer bg-white border border-slate-200 text-slate-700 hover:bg-slate-50; }
+  .btn-danger { @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 font-medium text-sm rounded-xl transition-all disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer bg-red-600 hover:bg-red-700 text-white; }
+  .lien-action { @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer text-indigo-600 hover:bg-indigo-50; }
+  .lien-danger { @apply inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer text-red-600 hover:bg-red-50; }
+  .alerte-erreur { @apply flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm; }
+  .alerte-succes { @apply flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-700 text-sm; }
+  .alerte-info { @apply flex items-center gap-3 p-4 bg-sky-50 border border-sky-200 rounded-2xl text-sky-800 text-sm; }
+  .tableau { @apply w-full text-left text-sm; }
+  .tableau thead tr { @apply bg-slate-50/80 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500; }
+  .tableau th { @apply py-3 px-4; }
+  .tableau td { @apply py-3 px-4 text-slate-700; }
+  .tableau tbody tr { @apply border-b border-slate-100 hover:bg-slate-50/60; }
+  .badge { @apply inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold; }
+}

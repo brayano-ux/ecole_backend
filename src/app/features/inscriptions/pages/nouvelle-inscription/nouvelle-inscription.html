@@ -106,11 +106,9 @@
           <label for="anneeScolaire" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
             Année scolaire <span class="text-rose-500">*</span>
           </label>
-          <input id="anneeScolaire"
-                 type="text"
-                 formControlName="anneeScolaire"
-                 placeholder="Ex: 2025-2026"
-                 class="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white rounded-xl border border-slate-200 shadow-sm transition-all duration-150 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 placeholder:text-slate-400" />
+          <select id="anneeScolaire" formControlName="anneeScolaire" class="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white rounded-xl border border-slate-200 shadow-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+            @for (a of annees(); track a.id) { <option [value]="a.libelle">{{ a.libelle }}{{ a.courante ? ' (courante)' : '' }}</option> }
+          </select>
         </div>
 
         <!-- Date d'Inscription -->

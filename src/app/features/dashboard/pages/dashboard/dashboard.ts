@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, OnInit, ElementRef, ViewChild, signal, computed, inject, afterNextRender, Injector } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Chart, registerables } from 'chart.js';
@@ -58,8 +59,8 @@ export class DashboardComponent implements OnInit {
           this.genererLineChart(data.evolution.labels, data.evolution.series);
         }, { injector: this.injector });
       },
-      error: () => {
-        this.errorMessage.set('Erreur lors de la récupération des données du tableau de bord.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Erreur lors de la récupération des données du tableau de bord.'));
         this.loading.set(false);
       }
     });

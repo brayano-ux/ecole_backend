@@ -1,3 +1,5 @@
+import { AnneeService } from '../../../../core/services/annee';
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EleveService } from '../../services/eleve';
@@ -12,11 +14,14 @@ import { Eleve } from '../../../../core/models/eleve';
 })
 export  class ListeEleves implements OnInit {
   private eleveService = inject(EleveService);
+  private anneeService = inject(AnneeService);
+  anneeCourante = signal('');
   eleves = signal<Eleve[]>([]);
   loading = signal(true);
   errorMessage = signal('');
 
   ngOnInit() {
+    this.anneeService.courante().subscribe({ next: a => this.anneeCourante.set(a.libelle), error: () => {} });
     this.chargerEleves();
   }
 
@@ -29,8 +34,8 @@ export  class ListeEleves implements OnInit {
         this.eleves.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger la liste des élèves.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger la liste des élèves.'));
         this.loading.set(false);
       }
     });
@@ -43,8 +48,8 @@ export  class ListeEleves implements OnInit {
       next: () => {
         this.eleves.update(liste => liste.filter(e => e.id !== id));
       },
-      error: () => {
-        this.errorMessage.set('Échec de la suppression.');
+      error: (err) => {
+        alert(messageErreur(err, 'Échec de la suppression.'));
       }
     });
   }

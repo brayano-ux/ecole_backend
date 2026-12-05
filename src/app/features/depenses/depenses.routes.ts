@@ -3,5 +3,6 @@ import { Routes } from '@angular/router';
 
 export const DEPENSES_ROUTES: Routes = [
   { path: '', loadComponent: () => import('./pages/liste-depenses/liste-depenses').then(m => m.ListeDepenses) },
+  { path: 'modifier/:id', loadComponent: () => import('./pages/nouvelle-depense/nouvelle-depense').then(m => m.NouvelleDepense) },
   { path: 'nouvelle', loadComponent: () => import('./pages/nouvelle-depense/nouvelle-depense').then(m => m.NouvelleDepense) }
 ];

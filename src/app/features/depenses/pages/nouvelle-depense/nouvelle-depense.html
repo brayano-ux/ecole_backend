@@ -14,7 +14,7 @@
   <!-- Carte du formulaire -->
   <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
     <div class="mb-8">
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Nouvelle dépense</h1>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ id ? 'Modifier la dépense' : 'Nouvelle dépense' }}</h1>
       <p class="mt-1 text-sm text-slate-500">Enregistrez une nouvelle dépense dans la comptabilité.</p>
     </div>
 
@@ -99,7 +99,7 @@
       </div>
 
       <!-- Message d'erreur global -->
-      @if (errorMessage && saving) {
+      @if (errorMessage) {
       <div class="p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-sm text-red-700">
         <svg class="w-5 h-5 text-red-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
@@ -130,7 +130,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
           </svg>
-          Enregistrer la dépense
+          {{ id ? 'Enregistrer les modifications' : 'Enregistrer la dépense' }}
           }
         </button>
       </div>

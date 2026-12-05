@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EleveService } from '../../services/eleve';
@@ -26,8 +27,8 @@ export class DetailsEleve implements OnInit {
         this.eleve.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set("Impossible de charger cet élève.");
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, "Impossible de charger cet élève."));
         this.loading.set(false);
       }
     });

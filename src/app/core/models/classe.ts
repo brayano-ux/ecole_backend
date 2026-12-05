@@ -2,6 +2,12 @@ export interface Classe {
   id: number;
   nom: string;
   niveau: string;
+  professeurPrincipalId?: number | null;
+  professeurPrincipalNom?: string | null;
 }
 
-export type ClasseRequest = Omit<Classe, 'id'>;
+export interface ClasseRequest {
+  nom: string;
+  niveau: string;
+  professeurPrincipalId?: number | null;
+}

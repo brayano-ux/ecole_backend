@@ -1,11 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
+import { messageErreur } from '../../../../core/utils/erreur';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
@@ -15,6 +17,13 @@ export class Login {
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
+  private route = inject(ActivatedRoute);
+
+  /** Page demandée avant la redirection vers la connexion. */
+  private retour = this.route.snapshot.queryParamMap.get('retour');
+  infoMessage = this.route.snapshot.queryParamMap.has('expire')
+    ? 'Votre session a expiré. Veuillez vous reconnecter.'
+    : '';
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -26,13 +35,14 @@ export class Login {
 
     this.loading = true;
     this.errorMessage = '';
+    this.infoMessage = '';
     const { email, motDePasse } = this.loginForm.value;
 
-    this.authService.login(email!, motDePasse!).subscribe({
+    this.authService.login(email!.trim(), motDePasse!, this.retour).subscribe({
       next: () => this.loading = false,
-      error: () => {
+      error: (err) => {
         this.loading = false;
-        this.errorMessage = 'Email ou mot de passe incorrect.';
+        this.errorMessage = messageErreur(err, 'Email ou mot de passe incorrect.');
       }
     });
   }

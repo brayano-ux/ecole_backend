@@ -17,6 +17,10 @@ export class AffectationService {
     return this.http.post<AffectationMatiere>(this.apiUrl, affectation);
   }
 
+  update(id: number, affectation: AffectationMatiereRequest): Observable<AffectationMatiere> {
+    return this.http.put<AffectationMatiere>(`${this.apiUrl}/${id}`, affectation);
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

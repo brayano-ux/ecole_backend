@@ -70,6 +70,10 @@
           />
         </div>
 
+        @if (infoMessage) {
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800 text-xs font-semibold" role="status">{{ infoMessage }}</div>
+        }
+
         <!-- Alerte d'Erreur Générale -->
         @if (errorMessage) {
         <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 flex items-center gap-2.5 text-rose-800" role="alert">
@@ -98,6 +102,10 @@
         </button>
 
       </form>
+
+      <p class="text-center text-xs">
+        <a routerLink="/forgot-password" class="font-semibold text-indigo-600 hover:text-indigo-700">Mot de passe oublié ?</a>
+      </p>
     </div>
 
   </div>

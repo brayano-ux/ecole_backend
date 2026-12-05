@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -40,8 +41,8 @@ export class ModifierEleve implements OnInit {
         this.eleveForm.patchValue(eleve);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage = "Impossible de charger cet élève.";
+      error: (err) => {
+        this.errorMessage = messageErreur(err, "Impossible de charger cet élève.");
         this.loading.set(false);
       }
     });
@@ -53,9 +54,9 @@ export class ModifierEleve implements OnInit {
     this.saving = true;
     this.eleveService.update(this.eleveId, this.eleveForm.getRawValue()).subscribe({
       next: () => this.router.navigate(['/dashboard/eleves']),
-      error: () => {
+      error: (err) => {
         this.saving = false;
-        this.errorMessage = "Échec de la mise à jour.";
+        this.errorMessage = messageErreur(err, "Échec de la mise à jour.");
       }
     });
   }

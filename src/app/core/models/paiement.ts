@@ -6,6 +6,7 @@ export interface Paiement {
   motif: string;
   modePaiement: string;
   datePaiement: string;
+  anneeScolaire?: string | null;
 }
 
 export interface PaiementRequest {
@@ -14,4 +15,5 @@ export interface PaiementRequest {
   motif: string;
   modePaiement: string;
   datePaiement: string;
+  anneeScolaire?: string | null;
 }

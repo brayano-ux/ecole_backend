@@ -19,6 +19,12 @@ export class PaiementService {
   telechargerRecu(id: number): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/${id}/recu-pdf`, { responseType: 'blob' });
   }
+  getById(id: number): Observable<Paiement> {
+    return this.http.get<Paiement>(`${this.apiUrl}/${id}`);
+  }
+  update(id: number, paiement: PaiementRequest): Observable<Paiement> {
+    return this.http.put<Paiement>(`${this.apiUrl}/${id}`, paiement);
+  }
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

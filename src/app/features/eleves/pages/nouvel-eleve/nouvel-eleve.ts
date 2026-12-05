@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -36,9 +37,9 @@ export  class NouvelEleve {
 
     this.eleveService.create(this.eleveForm.getRawValue()).subscribe({
       next: () => this.router.navigate(['/dashboard/eleves']),
-      error: () => {
+      error: (err) => {
         this.loading = false;
-        this.errorMessage = "Échec de l'enregistrement. Vérifie les champs.";
+        this.errorMessage = messageErreur(err, "Échec de l'enregistrement. Vérifie les champs.");
       }
     });
   }

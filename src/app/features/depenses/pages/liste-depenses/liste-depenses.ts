@@ -1,5 +1,6 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { messageErreur, messageErreurBlob } from '../../../../core/utils/erreur';
 import { DepenseService } from '../../services/depense';
 import { Depense } from '../../../../core/models/depense';
 
@@ -16,6 +17,8 @@ export class ListeDepenses implements OnInit {
   depenses = signal<Depense[]>([]);
   loading = signal(true);
   errorMessage = signal('');
+  /** Erreur d'une action (suppression...) affichée au-dessus de la liste */
+  actionError = signal('');
 
   totalMontant = () => this.depenses().reduce((sum, d) => sum + d.montant, 0);
 
@@ -25,8 +28,8 @@ export class ListeDepenses implements OnInit {
         this.depenses.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les dépenses.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les dépenses.'));
         this.loading.set(false);
       }
     });
@@ -36,7 +39,7 @@ export class ListeDepenses implements OnInit {
     if (!confirm('Supprimer cette dépense ?')) return;
     this.depenseService.delete(id).subscribe({
       next: () => this.depenses.update(liste => liste.filter(d => d.id !== id)),
-      error: () => this.errorMessage.set('Échec de la suppression.')
+      error: (err) => this.actionError.set(messageErreur(err, 'Échec de la suppression.'))
     });
   }
 }

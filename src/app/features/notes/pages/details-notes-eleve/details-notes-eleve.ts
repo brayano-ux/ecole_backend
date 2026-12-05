@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NoteService } from '../../services/note';
@@ -30,7 +31,7 @@ export class DetailsNotesEleve implements OnInit {
 
     this.eleveService.getById(eleveId).subscribe({
       next: (data) => this.eleve.set(data),
-      error: () => this.errorMessage.set("Impossible de charger cet élève.")
+      error: (err) => this.errorMessage.set(messageErreur(err, "Impossible de charger cet élève."))
     });
 
     this.noteService.getByEleve(eleveId).subscribe({
@@ -39,8 +40,8 @@ export class DetailsNotesEleve implements OnInit {
         this.regrouperParMatiere(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les notes.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les notes.'));
         this.loading.set(false);
       }
     });

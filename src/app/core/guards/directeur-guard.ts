@@ -1,5 +1,4 @@
-import { CanActivateFn } from '@angular/router';
+import { roleGuard } from './role-guard';
 
-export const directeurGuard: CanActivateFn = (route, state) => {
-  return true;
-};
+/** Gestion des années scolaires et décisions de fin d'année. */
+export const directeurGuard = roleGuard('ADMIN', 'DIRECTEUR');

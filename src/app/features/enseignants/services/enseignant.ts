@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Enseignant, EnseignantRequest } from '../../../core/models/enseignant';
+import { AffectationMatiere } from '../../../core/models/affectation';
 import { environment } from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -17,6 +18,9 @@ export class EnseignantService {
     return this.http.get<Enseignant>(`${this.apiUrl}/${id}`);
   }
 
+  getAffectations(id: number): Observable<AffectationMatiere[]> {
+    return this.http.get<AffectationMatiere[]>(`${this.apiUrl}/${id}/affectations`);
+  }
   create(enseignant: EnseignantRequest): Observable<Enseignant> {
     return this.http.post<Enseignant>(this.apiUrl, enseignant);
   }

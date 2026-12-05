@@ -19,4 +19,4 @@ export interface NoteRequest {
   anneeScolaire: string;
 }
 
-export const SEQUENCES = ['Séquence 1', 'Séquence 2', 'Séquence 3', 'Séquence 4', 'Séquence 5'];
+export const SEQUENCES = ['Séquence 1', 'Séquence 2', 'Séquence 3', 'Séquence 4', 'Séquence 5', 'Séquence 6'];

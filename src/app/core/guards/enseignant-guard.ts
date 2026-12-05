@@ -1,5 +1,4 @@
-import { CanActivateFn } from '@angular/router';
+import { roleGuard } from './role-guard';
 
-export const enseignantGuard: CanActivateFn = (route, state) => {
-  return true;
-};
+/** Pages accessibles à tout le personnel, enseignants compris (notes, absences). */
+export const enseignantGuard = roleGuard('ADMIN', 'DIRECTEUR', 'SECRETAIRE', 'ENSEIGNANT');

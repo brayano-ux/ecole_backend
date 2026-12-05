@@ -1,5 +1,4 @@
-import { CanActivateFn } from '@angular/router';
+import { roleGuard } from './role-guard';
 
-export const adminGuard: CanActivateFn = (route, state) => {
-  return true;
-};
+/** Comptes et sauvegardes. */
+export const adminGuard = roleGuard('ADMIN');

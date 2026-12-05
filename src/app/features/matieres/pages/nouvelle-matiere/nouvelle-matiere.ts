@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -31,9 +32,9 @@ export class NouvelleMatiere {
 
     this.matiereService.create(this.matiereForm.value).subscribe({
       next: () => this.router.navigate(['/dashboard/matieres']),
-      error: () => {
+      error: (err) => {
         this.saving = false;
-        this.errorMessage = "Échec de l'enregistrement.";
+        this.errorMessage = messageErreur(err, "Échec de l'enregistrement.");
       }
     });
   }

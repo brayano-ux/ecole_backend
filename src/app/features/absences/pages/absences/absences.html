@@ -1,0 +1,121 @@
+<div class="page">
+  <div class="carte flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="titre-page">Absences</h1>
+      <p class="sous-titre">Faites l'appel chaque jour ; les heures relevées alimentent les bulletins et le taux de présence.</p>
+    </div>
+    <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-50">
+      <button class="px-4 py-2 text-sm rounded-lg" [class.bg-white]="onglet() === 'appel'" [class.shadow-sm]="onglet() === 'appel'" [class.font-semibold]="onglet() === 'appel'" (click)="onglet.set('appel')">Faire l'appel</button>
+      <button class="px-4 py-2 text-sm rounded-lg" [class.bg-white]="onglet() === 'liste'" [class.shadow-sm]="onglet() === 'liste'" [class.font-semibold]="onglet() === 'liste'" (click)="ouvrirListe()">Historique</button>
+    </div>
+  </div>
+
+  @if (onglet() === 'appel') {
+  <form [formGroup]="appelForm" (ngSubmit)="chargerAppel()" class="carte grid grid-cols-1 sm:grid-cols-3 gap-4 items-end" novalidate>
+    <div>
+      <label class="etiquette" for="classe">Classe</label>
+      <select id="classe" class="champ" formControlName="classeId">
+        <option [ngValue]="0" disabled>Choisir une classe</option>
+        @for (c of classes(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+      </select>
+    </div>
+    <div>
+      <label class="etiquette" for="date">Date</label>
+      <input id="date" type="date" class="champ" formControlName="date" [max]="aujourdhui" />
+    </div>
+    <button type="submit" class="btn-primaire" [disabled]="appelForm.invalid">Ouvrir la feuille d'appel</button>
+  </form>
+
+  @if (appelError()) { <div class="alerte-erreur">{{ appelError() }}</div> }
+  @if (appelSucces()) { <div class="alerte-succes">{{ appelSucces() }}</div> }
+
+  @if (appelCharge && lignes().length > 0) {
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+    <table class="tableau">
+      <thead><tr><th>Élève</th><th>Absent</th><th>Heures</th><th>Justifiée</th><th>Motif</th></tr></thead>
+      <tbody>
+        @for (l of lignes(); track l.eleveId) {
+        <tr [class.bg-red-50]="l.absent">
+          <td class="font-medium text-slate-900">{{ l.nom }}</td>
+          <td><input type="checkbox" class="w-4 h-4" [checked]="l.absent" (change)="maj(l, 'absent', $any($event.target).checked)" /></td>
+          <td><input type="number" min="1" max="12" class="champ w-20 py-1.5" [disabled]="!l.absent" [value]="l.heures" (input)="maj(l, 'heures', +$any($event.target).value)" /></td>
+          <td><input type="checkbox" [disabled]="!l.absent" [checked]="l.justifiee" (change)="maj(l, 'justifiee', $any($event.target).checked)" /></td>
+          <td><input type="text" class="champ py-1.5" [disabled]="!l.absent" [value]="l.motif" placeholder="Maladie, convocation..." (input)="maj(l, 'motif', $any($event.target).value)" /></td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <div class="p-4 flex items-center justify-between border-t border-slate-100">
+      <span class="text-sm text-slate-600">{{ nombreAbsents() }} absent(s) sur {{ lignes().length }}</span>
+      <button class="btn-primaire" [disabled]="enregistrement" (click)="enregistrerAppel()">Enregistrer l'appel</button>
+    </div>
+  </div>
+  }
+  }
+
+  @if (onglet() === 'liste') {
+  <form [formGroup]="filtreForm" (ngSubmit)="chargerListe()" class="carte grid grid-cols-1 sm:grid-cols-5 gap-4 items-end" novalidate>
+    <div>
+      <label class="etiquette" for="fa">Année</label>
+      <select id="fa" class="champ" formControlName="anneeScolaire">
+        @for (a of annees(); track a.id) { <option [value]="a.libelle">{{ a.libelle }}</option> }
+      </select>
+    </div>
+    <div>
+      <label class="etiquette" for="fc">Classe</label>
+      <select id="fc" class="champ" formControlName="classeId">
+        <option [ngValue]="0">Toutes</option>
+        @for (c of classes(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+      </select>
+    </div>
+    <div><label class="etiquette" for="du">Du</label><input id="du" type="date" class="champ" formControlName="du" /></div>
+    <div><label class="etiquette" for="au">Au</label><input id="au" type="date" class="champ" formControlName="au" /></div>
+    <button type="submit" class="btn-primaire">Filtrer</button>
+  </form>
+
+  @if (listeError()) { <div class="alerte-erreur">{{ listeError() }}</div> }
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+    @if (chargementListe) { <p class="p-6 text-sm text-slate-500">Chargement...</p> }
+    @else if (absences().length === 0) { <p class="p-6 text-sm text-slate-500">Aucune absence pour ces critères.</p> }
+    @else {
+    <div class="p-4 text-sm text-slate-600 border-b border-slate-100">
+      {{ absences().length }} absence(s) — <strong>{{ totalHeures(true) }} h justifiées</strong>, <strong class="text-red-600">{{ totalHeures(false) }} h non justifiées</strong>
+    </div>
+    <table class="tableau">
+      <thead><tr><th>Date</th><th>Élève</th><th>Classe</th><th>Heures</th><th>Statut</th><th>Motif</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        @for (a of absences(); track a.id) {
+        <tr>
+          <td class="whitespace-nowrap">{{ a.date }}</td>
+          <td class="font-medium text-slate-900">{{ a.eleveNomComplet }}</td>
+          <td>{{ a.classeNom }}</td>
+          @if (enEdition() === a.id) {
+          <td><input type="number" min="1" max="12" class="champ w-20 py-1.5" [value]="edit.heures" (input)="edit.heures = +$any($event.target).value" /></td>
+          <td><label class="inline-flex items-center gap-1 text-xs"><input type="checkbox" [checked]="edit.justifiee" (change)="edit.justifiee = $any($event.target).checked" /> Justifiée</label></td>
+          <td><input class="champ py-1.5" [value]="edit.motif" (input)="edit.motif = $any($event.target).value" /></td>
+          <td class="text-right whitespace-nowrap">
+            <button class="lien-action" (click)="enregistrer(a)">Enregistrer</button>
+            <button class="lien-action text-slate-500" (click)="enEdition.set(null)">Annuler</button>
+          </td>
+          } @else {
+          <td>{{ a.heures }} h</td>
+          <td>
+            @if (a.justifiee) { <span class="badge bg-emerald-50 text-emerald-700">Justifiée</span> }
+            @else { <span class="badge bg-red-50 text-red-700">Non justifiée</span> }
+          </td>
+          <td class="text-slate-500">{{ a.motif || '—' }}</td>
+          <td class="text-right whitespace-nowrap">
+            @if (!a.justifiee) { <button class="lien-action" (click)="justifier(a)">Justifier</button> }
+            <button class="lien-action" (click)="modifier(a)">Modifier</button>
+            <button class="lien-danger" (click)="supprimer(a)">Supprimer</button>
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </div>
+  }
+</div>

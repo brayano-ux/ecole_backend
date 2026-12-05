@@ -1,5 +1,4 @@
-import { CanActivateFn } from '@angular/router';
+import { roleGuard } from './role-guard';
 
-export const secretaireGuard: CanActivateFn = (route, state) => {
-  return true;
-};
+/** Scolarité et finances : tout sauf les enseignants. */
+export const secretaireGuard = roleGuard('ADMIN', 'DIRECTEUR', 'SECRETAIRE');

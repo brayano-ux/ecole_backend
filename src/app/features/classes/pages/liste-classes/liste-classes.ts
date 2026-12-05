@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ClasseService } from '../../services/classe';
@@ -30,8 +31,8 @@ export class ListeClasses implements OnInit {
         this.classes.set(data);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage.set('Impossible de charger les classes.');
+      error: (err) => {
+        this.errorMessage.set(messageErreur(err, 'Impossible de charger les classes.'));
         this.loading.set(false);
       }
     });
@@ -44,8 +45,8 @@ export class ListeClasses implements OnInit {
       next: () => {
         this.classes.update(liste => liste.filter(c => c.id !== id));
       },
-      error: () => {
-        this.errorMessage.set('Échec de la suppression.');
+      error: (err) => {
+        alert(messageErreur(err, 'Échec de la suppression.'));
       }
     });
   }

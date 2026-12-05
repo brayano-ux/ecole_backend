@@ -17,6 +17,10 @@ export class MatiereService {
     return this.http.post<Matiere>(this.apiUrl, matiere);
   }
 
+  update(id: number, matiere: MatiereRequest): Observable<Matiere> {
+    return this.http.put<Matiere>(`${this.apiUrl}/${id}`, matiere);
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

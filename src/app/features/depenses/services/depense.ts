@@ -17,6 +17,12 @@ export class DepenseService {
     return this.http.post<Depense>(this.apiUrl, depense);
   }
 
+  getById(id: number): Observable<Depense> {
+    return this.http.get<Depense>(`${this.apiUrl}/${id}`);
+  }
+  update(id: number, depense: DepenseRequest): Observable<Depense> {
+    return this.http.put<Depense>(`${this.apiUrl}/${id}`, depense);
+  }
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

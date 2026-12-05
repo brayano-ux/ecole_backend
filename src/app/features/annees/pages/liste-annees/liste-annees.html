@@ -1,0 +1,118 @@
+<div class="page">
+  <div class="carte flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="titre-page">Années scolaires</h1>
+      <p class="sous-titre">Dates des trimestres, année courante, passage à l'année suivante et réinscriptions.</p>
+    </div>
+    <button class="btn-primaire" (click)="passage()">Passer à l'année suivante</button>
+  </div>
+
+  @if (errorMessage()) { <div class="alerte-erreur" role="alert">{{ errorMessage() }}</div> }
+  @if (successMessage()) { <div class="alerte-succes" role="status">{{ successMessage() }}</div> }
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+    @if (loading()) { <p class="p-6 text-sm text-slate-500">Chargement...</p> } @else {
+    <table class="tableau">
+      <thead><tr><th>Année</th><th>Début</th><th>Fin T1</th><th>Fin T2</th><th>Fin d'année</th><th></th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        @for (a of annees(); track a.id) {
+        <tr>
+          <td class="font-semibold text-slate-900 whitespace-nowrap">{{ a.libelle }}</td>
+          <td class="whitespace-nowrap">{{ a.dateDebut }}</td><td class="whitespace-nowrap">{{ a.finTrimestre1 }}</td><td class="whitespace-nowrap">{{ a.finTrimestre2 }}</td><td class="whitespace-nowrap">{{ a.dateFin }}</td>
+          <td>@if (a.courante) { <span class="badge bg-emerald-50 text-emerald-700">Courante</span> }</td>
+          <td class="text-right whitespace-nowrap">
+            <button class="lien-action" (click)="modifier(a)">Dates</button>
+            @if (!a.courante) {
+            <button class="lien-action" (click)="activer(a)">Rendre courante</button>
+            <button class="lien-danger" (click)="supprimer(a)">Supprimer</button>
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="enregistrer()" class="carte space-y-4" novalidate>
+    <h2 class="text-base font-semibold text-slate-900">{{ enEdition() === null ? 'Nouvelle année scolaire' : 'Modifier les dates de ' + form.controls.libelle.value }}</h2>
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div>
+        <label class="etiquette" for="libelle">Libellé</label>
+        <input id="libelle" class="champ" formControlName="libelle" placeholder="2027-2028" (blur)="proposerDates()" />
+      </div>
+      <div><label class="etiquette" for="debut">Début</label><input id="debut" type="date" class="champ" formControlName="dateDebut" /></div>
+      <div><label class="etiquette" for="t1">Fin trimestre 1</label><input id="t1" type="date" class="champ" formControlName="finTrimestre1" /></div>
+      <div><label class="etiquette" for="t2">Fin trimestre 2</label><input id="t2" type="date" class="champ" formControlName="finTrimestre2" /></div>
+      <div><label class="etiquette" for="fin">Fin d'année</label><input id="fin" type="date" class="champ" formControlName="dateFin" /></div>
+    </div>
+    @if (form.controls.libelle.invalid && form.controls.libelle.touched) { <p class="text-xs text-red-600">Format attendu : 2027-2028.</p> }
+    <div class="flex justify-end gap-2">
+      @if (enEdition() !== null) { <button type="button" class="btn-secondaire" (click)="annuler()">Annuler</button> }
+      <button type="submit" class="btn-primaire" [disabled]="form.invalid">{{ enEdition() === null ? "Créer l'année" : 'Enregistrer' }}</button>
+    </div>
+  </form>
+
+  <!-- Réinscriptions -->
+  <div class="carte space-y-4">
+    <div>
+      <h2 class="text-base font-semibold text-slate-900">Réinscription d'une classe</h2>
+      <p class="sous-titre">Choisissez la classe de l'an dernier et la classe d'arrivée. Les élèves sont présélectionnés selon la décision de fin d'année (3e trimestre) :
+        admis vers la classe supérieure, redoublants dans la même classe, exclus jamais. Vous pouvez ajuster avant de valider.</p>
+    </div>
+    <form [formGroup]="reinscriptionForm" (ngSubmit)="chargerReinscription()" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end" novalidate>
+      <div>
+        <label class="etiquette" for="as">Année d'origine</label>
+        <select id="as" class="champ" formControlName="anneeSource">
+          @for (a of annees(); track a.id) { <option [value]="a.libelle">{{ a.libelle }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="etiquette" for="cs">Classe d'origine</label>
+        <select id="cs" class="champ" formControlName="classeSource">
+          <option [ngValue]="0" disabled>Choisir</option>
+          @for (c of classes(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="etiquette" for="ac">Année d'arrivée</label>
+        <select id="ac" class="champ" formControlName="anneeCible">
+          @for (a of annees(); track a.id) { <option [value]="a.libelle">{{ a.libelle }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="etiquette" for="cc">Classe d'arrivée</label>
+        <select id="cc" class="champ" formControlName="classeCible">
+          <option [ngValue]="0" disabled>Choisir</option>
+          @for (c of classes(); track c.id) { <option [ngValue]="c.id">{{ c.nom }}</option> }
+        </select>
+      </div>
+      <button type="submit" class="btn-secondaire" [disabled]="reinscriptionForm.invalid">Charger les élèves</button>
+    </form>
+
+    @if (reinscriptionError()) { <div class="alerte-erreur">{{ reinscriptionError() }}</div> }
+    @if (reinscriptionSucces()) { <div class="alerte-succes">{{ reinscriptionSucces() }}</div> }
+
+    @if (lignes().length > 0) {
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr><th>Inscrire</th><th>Élève</th><th>Moyenne annuelle (T3)</th><th>Décision</th><th>Redoublant</th></tr></thead>
+        <tbody>
+          @for (l of lignes(); track l.eleveId) {
+          <tr>
+            <td><input type="checkbox" [checked]="l.inclure" (change)="basculer(l, 'inclure', $any($event.target).checked)" /></td>
+            <td class="font-medium text-slate-900">{{ l.nom }}</td>
+            <td>{{ l.moyenne ?? '—' }}</td>
+            <td>{{ l.decision || 'Aucune décision' }}</td>
+            <td><input type="checkbox" [checked]="l.redoublant" (change)="basculer(l, 'redoublant', $any($event.target).checked)" /></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="flex justify-end">
+      <button class="btn-primaire" (click)="reinscrire()">Inscrire {{ nombreSelectionnes() }} élève(s)</button>
+    </div>
+    }
+  </div>
+</div>

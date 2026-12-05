@@ -6,7 +6,10 @@
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inscriptions</h1>
       <p class="text-sm text-slate-500">Gérez le registre des inscriptions des élèves par classe et année scolaire.</p>
     </div>
-    <div>
+    <div class="flex items-center gap-2">
+      <select [value]="annee()" (change)="changerAnnee($any($event.target).value)" class="px-3 py-2.5 text-sm bg-white rounded-xl border border-slate-200 shadow-sm">
+        @for (a of annees(); track a.id) { <option [value]="a.libelle" [selected]="a.libelle === annee()">{{ a.libelle }}</option> }
+      </select>
       <a routerLink="/dashboard/inscriptions/nouvelle"
          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl shadow-sm shadow-indigo-200 transition-all duration-150 cursor-pointer">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -16,6 +19,11 @@
       </a>
     </div>
   </div>
+
+  @if (actionError()) {
+  <div class="alerte-erreur" role="alert"><span class="flex-1">{{ actionError() }}</span>
+    <button type="button" class="text-xs font-semibold underline" (click)="actionError.set('')">Fermer</button></div>
+  }
 
   <!-- État de Chargement (Skeleton Loader) -->
   @if (loading()) {
@@ -90,9 +98,17 @@
 
           <!-- Classe -->
           <td class="px-6 py-4 whitespace-nowrap">
+            @if (enEdition() === inscription.id) {
+            <select [value]="editClasseId" (change)="editClasseId = +$any($event.target).value" class="px-2 py-1 text-sm border border-indigo-300 rounded-lg">
+              @for (c of classes(); track c.id) { <option [value]="c.id" [selected]="c.id === editClasseId">{{ c.nom }}</option> }
+            </select>
+            <label class="ml-2 inline-flex items-center gap-1 text-xs"><input type="checkbox" [checked]="editRedoublant" (change)="editRedoublant = $any($event.target).checked" /> Redoublant</label>
+            } @else {
                   <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
                     {{ inscription.classeNom }}
                   </span>
+                  @if (inscription.redoublant) { <span class="badge bg-amber-50 text-amber-700 ml-1">Redoublant</span> }
+            }
           </td>
 
           <!-- Année Scolaire -->
@@ -112,6 +128,12 @@
 
           <!-- Actions -->
           <td class="px-6 py-4 whitespace-nowrap text-right">
+            @if (enEdition() === inscription.id) {
+            <button (click)="enregistrer(inscription)" class="lien-action">Enregistrer</button>
+            <button (click)="enEdition.set(null)" class="lien-action text-slate-500">Annuler</button>
+            } @else {
+            <button (click)="modifier(inscription)" class="lien-action">Modifier</button>
+            }
             <button (click)="supprimer(inscription.id)"
                     title="Supprimer l'inscription"
                     class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all duration-150 cursor-pointer">

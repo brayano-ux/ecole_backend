@@ -9,11 +9,12 @@ export class NoteService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/notes`;
 
-  getAll(filtres?: { classeId?: number; sequence?: string; nom?: string }): Observable<Note[]> {
+  getAll(filtres?: { classeId?: number; sequence?: string; nom?: string; anneeScolaire?: string }): Observable<Note[]> {
     const params: Record<string, string> = {};
     if (filtres?.classeId) params['classeId'] = filtres.classeId.toString();
     if (filtres?.sequence) params['sequence'] = filtres.sequence;
     if (filtres?.nom) params['nom'] = filtres.nom;
+    if (filtres?.anneeScolaire) params['anneeScolaire'] = filtres.anneeScolaire;
 
     return this.http.get<Note[]>(this.apiUrl, { params });
   }
@@ -26,6 +27,9 @@ export class NoteService {
     return this.http.post<Note>(this.apiUrl, note);
   }
 
+  update(id: number, note: NoteRequest): Observable<Note> {
+    return this.http.put<Note>(`${this.apiUrl}/${id}`, note);
+  }
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

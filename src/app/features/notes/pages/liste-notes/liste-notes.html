@@ -14,7 +14,13 @@
 
   <!-- Barre de filtres -->
   <form [formGroup]="filtreForm" (ngSubmit)="chargerNotes()"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
+    <div>
+      <select formControlName="anneeScolaire" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+        @for (a of annees(); track a.id) { <option [value]="a.libelle">{{ a.libelle }}</option> }
+      </select>
+    </div>
+
     <div>
       <select formControlName="classeId"
               class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
@@ -49,6 +55,11 @@
   </form>
 
   <!-- États de chargement, d'erreur et vide -->
+  @if (actionError()) {
+  <div class="alerte-erreur" role="alert"><span class="flex-1">{{ actionError() }}</span>
+    <button type="button" class="text-xs font-semibold underline" (click)="actionError.set('')">Fermer</button></div>
+  }
+
   @if (loading()) {
   <div class="flex flex-col items-center justify-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
     <div class="w-8 h-8 border-3 border-indigo-600 border-t-transparent rounded-full animate-spin mb-3"></div>
@@ -101,12 +112,24 @@
             <span class="text-xs text-slate-400 font-normal">(coef. {{ note.coefficient }})</span>
           </td>
           <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">
+            @if (enEdition() === note.id) {
+            <input type="number" min="0" max="20" step="0.25" [value]="note.valeur" (input)="valeurSaisie = $any($event.target).value"
+                   (keydown.enter)="enregistrerNote(note)" (keydown.escape)="enEdition.set(null)"
+                   class="w-20 px-2 py-1 border border-indigo-300 rounded-lg text-sm" />
+            } @else {
             {{ note.valeur }}<span class="text-xs font-normal text-slate-400">/20</span>
+            }
           </td>
           <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300">
             {{ note.sequence }}
           </td>
           <td class="py-3.5 px-5 text-right">
+            @if (enEdition() === note.id) {
+            <button (click)="enregistrerNote(note)" class="lien-action">Enregistrer</button>
+            <button (click)="enEdition.set(null)" class="lien-action text-slate-500">Annuler</button>
+            } @else {
+            <button (click)="commencerEdition(note)" class="lien-action">Modifier</button>
+            }
             <button (click)="supprimer(note.id)"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>

@@ -1,1 +1,1 @@
-export interface Role {}
+export type { Role } from './user';

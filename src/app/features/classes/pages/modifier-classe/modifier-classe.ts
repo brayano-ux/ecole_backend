@@ -1,12 +1,15 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ClasseService } from '../../services/classe';
+import { EnseignantService } from '../../../enseignants/services/enseignant';
+import { Enseignant } from '../../../../core/models/enseignant';
+import { messageErreur } from '../../../../core/utils/erreur';
 
 @Component({
   selector: 'app-modifier-classe',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FormsModule],
   templateUrl: './modifier-classe.html',
   styleUrl: './modifier-classe.css'
 })
@@ -15,6 +18,8 @@ export class ModifierClasse implements OnInit {
   private classeService = inject(ClasseService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private enseignantService = inject(EnseignantService);
+  enseignants = signal<Enseignant[]>([]);
 
   classeId!: number;
   loading = signal(true);
@@ -23,10 +28,12 @@ export class ModifierClasse implements OnInit {
 
   classeForm = this.fb.nonNullable.group({
     nom: ['', Validators.required],
-    niveau: ['', Validators.required]
+    niveau: ['', Validators.required],
+    professeurPrincipalId: [null as number | null]
   });
 
   ngOnInit() {
+    this.enseignantService.getAll().subscribe(e => this.enseignants.set(e));
     this.classeId = Number(this.route.snapshot.paramMap.get('id'));
 
     this.classeService.getById(this.classeId).subscribe({
@@ -34,8 +41,8 @@ export class ModifierClasse implements OnInit {
         this.classeForm.patchValue(classe);
         this.loading.set(false);
       },
-      error: () => {
-        this.errorMessage = "Impossible de charger cette classe.";
+      error: (err) => {
+        this.errorMessage = messageErreur(err, "Impossible de charger cette classe.");
         this.loading.set(false);
       }
     });
@@ -47,9 +54,9 @@ export class ModifierClasse implements OnInit {
     this.saving = true;
     this.classeService.update(this.classeId, this.classeForm.getRawValue()).subscribe({
       next: () => this.router.navigate(['/dashboard/classes']),
-      error: () => {
+      error: (err) => {
         this.saving = false;
-        this.errorMessage = "Échec de la mise à jour.";
+        this.errorMessage = messageErreur(err, "Échec de la mise à jour.");
       }
     });
   }

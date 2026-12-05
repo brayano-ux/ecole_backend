@@ -1,58 +1,86 @@
-<div class="page-header">
-  <h1>Affecter une matière à une classe</h1>
-</div>
-
-@if (loading()) {
-<p>Chargement...</p>
-} @else {
-<form class="form-card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-  <div class="field-group">
-    <label for="classeId">Classe</label>
-    <select id="classeId" formControlName="classeId" (change)="onClasseChange()">
-      <option [value]="0" disabled>Choisir une classe</option>
-      @for (classe of classes(); track classe.id) {
-      <option [value]="classe.id">{{ classe.nom }}</option>
-      }
-    </select>
+<div class="page">
+  <div class="carte">
+    <h1 class="titre-page">Matières par classe</h1>
+    <p class="sous-titre">Pour chaque classe : les matières enseignées, leur coefficient et l'enseignant qui les dispense.</p>
   </div>
 
-  <div class="form-row">
-    <div class="field-group">
-      <label for="matiereId">Matière</label>
-      <select id="matiereId" formControlName="matiereId">
-        <option [value]="0" disabled>Choisir une matière</option>
-        @for (matiere of matieres(); track matiere.id) {
-        <option [value]="matiere.id">{{ matiere.nom }}</option>
+  @if (loading()) {
+  <p class="text-sm text-slate-500">Chargement...</p>
+  } @else {
+  <form class="carte space-y-4" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="etiquette" for="classeId">Classe</label>
+        <select id="classeId" class="champ" formControlName="classeId" (change)="onClasseChange()">
+          <option [ngValue]="0" disabled>Choisir une classe</option>
+          @for (classe of classes(); track classe.id) { <option [ngValue]="classe.id">{{ classe.nom }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="etiquette" for="matiereId">Matière</label>
+        <select id="matiereId" class="champ" formControlName="matiereId" (change)="proposerCoefficient()">
+          <option [ngValue]="0" disabled>Choisir une matière</option>
+          @for (matiere of matieres(); track matiere.id) { <option [ngValue]="matiere.id">{{ matiere.nom }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="etiquette" for="coefficient">Coefficient</label>
+        <input id="coefficient" class="champ" type="number" min="1" max="20" formControlName="coefficient" />
+      </div>
+      <div>
+        <label class="etiquette" for="enseignantId">Enseignant</label>
+        <select id="enseignantId" class="champ" formControlName="enseignantId">
+          <option [ngValue]="null">— Non attribué —</option>
+          @for (e of enseignants(); track e.id) { <option [ngValue]="e.id">{{ e.prenom }} {{ e.nom }}</option> }
+        </select>
+      </div>
+    </div>
+
+    @if (errorMessage) { <div class="alerte-erreur" role="alert">{{ errorMessage }}</div> }
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn-primaire" [disabled]="form.invalid">Affecter</button>
+    </div>
+  </form>
+
+  @if (form.controls.classeId.value) {
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-x-auto">
+    @if (affectations().length === 0) {
+    <p class="p-6 text-sm text-slate-500">Aucune matière affectée à cette classe.</p>
+    } @else {
+    <table class="tableau">
+      <thead><tr><th>Matière</th><th>Coefficient</th><th>Enseignant</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        @for (a of affectations(); track a.id) {
+        <tr>
+          <td class="font-medium text-slate-900">{{ a.matiereNom }}</td>
+          @if (enEdition() === a.id) {
+          <td><input type="number" min="1" max="20" class="champ w-24" [value]="editCoefficient"
+                     (input)="editCoefficient = +$any($event.target).value" /></td>
+          <td>
+            <select class="champ" (change)="editEnseignantId = $any($event.target).value ? +$any($event.target).value : null">
+              <option value="" [selected]="editEnseignantId === null">— Non attribué —</option>
+              @for (e of enseignants(); track e.id) { <option [value]="e.id" [selected]="e.id === editEnseignantId">{{ e.prenom }} {{ e.nom }}</option> }
+            </select>
+          </td>
+          <td class="text-right whitespace-nowrap">
+            <button class="lien-action" (click)="enregistrer(a)">Enregistrer</button>
+            <button class="lien-action text-slate-500" (click)="enEdition.set(null)">Annuler</button>
+          </td>
+          } @else {
+          <td><span class="badge bg-indigo-50 text-indigo-700">Coef. {{ a.coefficient }}</span></td>
+          <td>{{ a.enseignantNom || '—' }}</td>
+          <td class="text-right whitespace-nowrap">
+            <button class="lien-action" (click)="modifier(a)">Modifier</button>
+            <button class="lien-danger" (click)="supprimer(a.id)">Retirer</button>
+          </td>
+          }
+        </tr>
         }
-      </select>
-    </div>
-    <div class="field-group">
-      <label for="coefficient">Coefficient</label>
-      <input id="coefficient" type="number" min="1" formControlName="coefficient" />
-    </div>
+      </tbody>
+    </table>
+    }
   </div>
-
-  @if (errorMessage) {
-  <div class="alert-error">{{ errorMessage }}</div>
   }
-
-  <button type="submit" class="btn-submit" [disabled]="form.invalid">Affecter</button>
-</form>
-
-@if (affectations().length > 0) {
-<table class="data-table">
-  <thead>
-  <tr><th>Matière</th><th>Coefficient</th><th></th></tr>
-  </thead>
-  <tbody>
-  @for (a of affectations(); track a.id) {
-  <tr>
-    <td>{{ a.matiereNom }}</td>
-    <td>{{ a.coefficient }}</td>
-    <td><button (click)="supprimer(a.id)" class="btn-danger">Retirer</button></td>
-  </tr>
   }
-  </tbody>
-</table>
-}
-}
+</div>

@@ -1,0 +1,84 @@
+<div class="page">
+  <div class="carte flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="titre-page">Frais de scolarité</h1>
+      <p class="sous-titre">Montant annuel par niveau et suivi de ce que chaque élève a payé.</p>
+    </div>
+    <select class="champ sm:w-48" (change)="changerAnnee($any($event.target).value)">
+      @for (a of annees(); track a.id) { <option [value]="a.libelle" [selected]="a.libelle === annee()">{{ a.libelle }}</option> }
+    </select>
+  </div>
+
+  @if (errorMessage()) { <div class="alerte-erreur" role="alert">{{ errorMessage() }}</div> }
+  @if (successMessage()) { <div class="alerte-succes" role="status">{{ successMessage() }}</div> }
+
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div class="carte"><p class="text-xs text-slate-500 uppercase">Attendu</p><p class="text-xl font-bold">{{ totaux().attendu | number:'1.0-0' }} FCFA</p></div>
+    <div class="carte"><p class="text-xs text-slate-500 uppercase">Encaissé</p><p class="text-xl font-bold text-emerald-600">{{ totaux().paye | number:'1.0-0' }} FCFA</p></div>
+    <div class="carte"><p class="text-xs text-slate-500 uppercase">Reste à encaisser</p><p class="text-xl font-bold text-red-600">{{ totaux().reste | number:'1.0-0' }} FCFA</p></div>
+    <div class="carte"><p class="text-xs text-slate-500 uppercase">Recouvrement</p><p class="text-xl font-bold">{{ totaux().taux }} %</p></div>
+  </div>
+
+  <div class="carte space-y-3">
+    <h2 class="text-base font-semibold text-slate-900">Tarifs {{ annee() }}</h2>
+    @if (tarifs().length === 0) {
+    <p class="text-sm text-slate-500">Aucun niveau : créez d'abord des classes.</p>
+    } @else {
+    <table class="tableau">
+      <thead><tr><th>Niveau</th><th>Montant annuel (FCFA)</th><th class="text-right">Actions</th></tr></thead>
+      <tbody>
+        @for (t of tarifs(); track t.niveau) {
+        <tr>
+          <td class="font-medium text-slate-900">{{ t.niveau }} @if (!t.frais) { <span class="badge bg-amber-50 text-amber-700 ml-1">non défini</span> }</td>
+          <td><input type="number" min="0" step="500" class="champ w-48 py-1.5" [value]="t.saisie ?? ''" (input)="saisir(t, $any($event.target).value)" placeholder="Ex : 150000" /></td>
+          <td class="text-right whitespace-nowrap">
+            <button class="lien-action" (click)="enregistrerTarif(t)">Enregistrer</button>
+            @if (t.frais) { <button class="lien-danger" (click)="supprimerTarif(t)">Supprimer</button> }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    }
+  </div>
+
+  <div class="carte space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <h2 class="text-base font-semibold text-slate-900">Situation des élèves</h2>
+      <div class="flex gap-2">
+        <input class="champ sm:w-56" placeholder="Rechercher un élève..." (input)="recherche.set($any($event.target).value)" />
+        <select class="champ sm:w-44" (change)="filtreStatut.set($any($event.target).value)">
+          <option value="">Tous</option>
+          <option value="EN_RETARD">Reste à payer ({{ totaux().enRetard }})</option>
+          <option value="A_JOUR">À jour</option>
+          <option value="SANS_TARIF">Pas de tarif ({{ totaux().sansTarif }})</option>
+        </select>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="tableau">
+        <thead><tr><th>Élève</th><th>Classe</th><th>Attendu</th><th>Payé</th><th>Reste</th><th>Statut</th></tr></thead>
+        <tbody>
+          @for (s of situationFiltree(); track s.eleveId) {
+          <tr>
+            <td class="font-medium text-slate-900">{{ s.eleveNomComplet }}</td>
+            <td>{{ s.classeNom }}</td>
+            <td>{{ s.attendu !== null ? (s.attendu | number:'1.0-0') : '—' }}</td>
+            <td>{{ s.paye | number:'1.0-0' }}</td>
+            <td [class.text-red-600]="(s.reste ?? 0) > 0">{{ s.reste !== null ? (s.reste | number:'1.0-0') : '—' }}</td>
+            <td>
+              <span class="badge"
+                    [class.bg-emerald-50]="s.statut === 'A_JOUR'" [class.text-emerald-700]="s.statut === 'A_JOUR'"
+                    [class.bg-red-50]="s.statut === 'EN_RETARD'" [class.text-red-700]="s.statut === 'EN_RETARD'"
+                    [class.bg-slate-100]="s.statut === 'SANS_TARIF'" [class.text-slate-600]="s.statut === 'SANS_TARIF'">{{ libelleStatut(s.statut) }}</span>
+            </td>
+          </tr>
+          } @empty {
+          <tr><td colspan="6" class="text-slate-500">Aucun élève inscrit pour cette année.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-slate-500">Un paiement compte pour l'année choisie lors de sa saisie. <a routerLink="/dashboard/paiements/nouveau" class="text-indigo-600 font-semibold">Enregistrer un paiement</a></p>
+  </div>
+</div>

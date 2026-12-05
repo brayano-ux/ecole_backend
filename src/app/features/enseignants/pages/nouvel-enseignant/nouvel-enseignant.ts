@@ -1,3 +1,4 @@
+import { messageErreur } from '../../../../core/utils/erreur';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -32,9 +33,9 @@ export class NouvelEnseignant {
     this.loading = true;
     this.enseignantService.create(this.enseignantForm.getRawValue()).subscribe({
       next: () => this.router.navigate(['/dashboard/enseignants']),
-      error: () => {
+      error: (err) => {
         this.loading = false;
-        this.errorMessage = "Échec de l'enregistrement.";
+        this.errorMessage = messageErreur(err, "Échec de l'enregistrement.");
       }
     });
   }
