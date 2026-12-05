@@ -34,10 +34,18 @@ export class SaisieNotes implements OnInit {
   classeChoisie = signal(0);
   matieresProposees = computed(() => {
     const r = this.restrictions();
-    if (r === null) return this.matieres();
     const classeId = this.classeChoisie();
-    return this.matieres().filter(m => r.some(a => a.classeId === classeId && a.matiereId === m.id));
+    if (r !== null) return this.matieres().filter(m => r.some(a => a.classeId === classeId && a.matiereId === m.id));
+    if (!classeId) return this.matieres();
+    // Matières enseignées dans la classe choisie (celles qui y ont un coefficient),
+    // plus les anciennes matières encore rattachées à aucune classe
+    return this.matieres().filter(m => !m.classes?.length || m.classes.some(a => a.classeId === classeId));
   });
+
+  /** Coefficient de la matière dans la classe choisie. */
+  coefficientDans(m: Matiere) {
+    return m.classes?.find(a => a.classeId === this.classeChoisie())?.coefficient ?? m.coefficient;
+  }
   annees = signal<AnneeScolaire[]>([]);
   successMessage = '';
 
@@ -89,7 +97,7 @@ export class SaisieNotes implements OnInit {
   onClasseChange() {
     const classeId = Number(this.noteForm.get('classeId')!.value);
     this.classeChoisie.set(classeId);
-    if (this.restrictions() !== null) this.noteForm.patchValue({ matiereId: 0 });
+    this.noteForm.patchValue({ matiereId: 0 });
     const anneeScolaire = this.noteForm.get('anneeScolaire')!.value;
 
     if (!classeId || !anneeScolaire) {
