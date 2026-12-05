@@ -4,6 +4,8 @@ import { Utilisateur } from '../../services/utilisateur';
 import { TokenService } from '../../../../core/services/token';
 import { ROLES, Role, User } from '../../../../core/models/user';
 import { messageErreur } from '../../../../core/utils/erreur';
+import { EnseignantService } from '../../../enseignants/services/enseignant';
+import { Enseignant } from '../../../../core/models/enseignant';
 
 @Component({
   selector: 'app-liste-utilisateurs',
@@ -16,6 +18,8 @@ export class ListeUtilisateurs implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(Utilisateur);
   private tokenService = inject(TokenService);
+  private enseignantService = inject(EnseignantService);
+  enseignants = signal<Enseignant[]>([]);
 
   roles = ROLES;
   moi = this.tokenService.getUser();
@@ -34,6 +38,7 @@ export class ListeUtilisateurs implements OnInit {
     nom: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
     role: ['SECRETAIRE' as Role, Validators.required],
+    enseignantId: [null as number | null],
     motDePasse: ['', [Validators.minLength(8)]]
   });
 
@@ -43,6 +48,25 @@ export class ListeUtilisateurs implements OnInit {
 
   ngOnInit() {
     this.charger();
+    this.enseignantService.getAll().subscribe(e => this.enseignants.set(
+      [...e].sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`))));
+  }
+
+  get estEnseignant() {
+    return this.form.controls.role.value === 'ENSEIGNANT';
+  }
+
+  /** Fiches déjà reliées à un autre compte (une fiche = un seul compte). */
+  ficheDejaReliee(id: number) {
+    return this.comptes().some(c => c.enseignantId === id && c.id !== this.enEdition());
+  }
+
+  /** Préremplit nom et email depuis la fiche choisie, s'ils sont vides. */
+  choisirFiche() {
+    const e = this.enseignants().find(x => x.id === this.form.controls.enseignantId.value);
+    if (!e) return;
+    if (!this.form.controls.nom.value) this.form.patchValue({ nom: `${e.prenom} ${e.nom}` });
+    if (!this.form.controls.email.value && e.email) this.form.patchValue({ email: e.email });
   }
 
   charger() {
@@ -60,19 +84,24 @@ export class ListeUtilisateurs implements OnInit {
   modifier(c: User) {
     this.enEdition.set(c.id);
     this.reinitialisation.set(null);
-    this.form.reset({ nom: c.nom, email: c.email ?? '', role: c.role, motDePasse: '' });
+    this.form.reset({ nom: c.nom, email: c.email ?? '', role: c.role, enseignantId: c.enseignantId ?? null, motDePasse: '' });
     this.messages();
   }
 
   annuler() {
     this.enEdition.set(null);
-    this.form.reset({ nom: '', email: '', role: 'SECRETAIRE', motDePasse: '' });
+    this.form.reset({ nom: '', email: '', role: 'SECRETAIRE', enseignantId: null, motDePasse: '' });
   }
 
   enregistrer() {
     if (this.form.invalid) return;
     const { nom, email, role, motDePasse } = this.form.getRawValue();
+    const enseignantId = role === 'ENSEIGNANT' ? this.form.getRawValue().enseignantId : null;
     const id = this.enEdition();
+    if (role === 'ENSEIGNANT' && !enseignantId) {
+      this.errorMessage.set("Choisissez la fiche enseignant à relier à ce compte (créez-la d'abord dans Enseignants si besoin).");
+      return;
+    }
     if (id === null && motDePasse.length < 8) {
       this.errorMessage.set('Le mot de passe doit contenir au moins 8 caractères.');
       return;
@@ -80,8 +109,8 @@ export class ListeUtilisateurs implements OnInit {
     this.saving.set(true);
     this.messages();
     const requete = id === null
-      ? this.service.create({ nom, email, role, motDePasse })
-      : this.service.update(id, { nom, email, role });
+      ? this.service.create({ nom, email, role, enseignantId, motDePasse })
+      : this.service.update(id, { nom, email, role, enseignantId });
     requete.subscribe({
       next: () => {
         this.saving.set(false);

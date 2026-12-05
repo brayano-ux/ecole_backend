@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { NoteService } from '../../services/note';
 import { ClasseService } from '../../../classes/services/classe';
+import { MesAffectations } from '../../../../core/services/mes-affectations';
 import { Note, SEQUENCES } from '../../../../core/models/note';
 import { Classe } from '../../../../core/models/classe';
 import { AnneeService } from '../../../../core/services/annee';
@@ -20,6 +21,7 @@ export class ListeNotes implements OnInit {
   private fb = inject(FormBuilder);
   private noteService = inject(NoteService);
   private classeService = inject(ClasseService);
+  private mesAffectations = inject(MesAffectations);
 
   private anneeService = inject(AnneeService);
   sequences = SEQUENCES;
@@ -39,7 +41,7 @@ export class ListeNotes implements OnInit {
   });
 
   ngOnInit() {
-    this.classeService.getAll().subscribe(data => this.classes.set(data));
+    this.classeService.getAll().subscribe(c => this.mesAffectations.filtrerClasses(c).subscribe(f => this.classes.set(f)));
     this.anneeService.liste().subscribe(a => this.annees.set(a));
     this.anneeService.courante().subscribe({
       next: (a) => { this.filtreForm.patchValue({ anneeScolaire: a.libelle }); this.chargerNotes(); },

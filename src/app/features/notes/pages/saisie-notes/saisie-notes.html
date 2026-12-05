@@ -82,7 +82,7 @@
       <select id="matiereId" formControlName="matiereId"
               class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
         <option [value]="0" disabled>Choisir une matière</option>
-        @for (matiere of matieres(); track matiere.id) {
+        @for (matiere of matieresProposees(); track matiere.id) {
         <option [value]="matiere.id">{{ matiere.nom }} (coef. {{ matiere.coefficient }})</option>
         }
       </select>

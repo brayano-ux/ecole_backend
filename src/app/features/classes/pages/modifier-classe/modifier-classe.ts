@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ClasseService } from '../../services/classe';
+import { NIVEAUX } from '../../../../core/models/classe';
 import { EnseignantService } from '../../../enseignants/services/enseignant';
 import { Enseignant } from '../../../../core/models/enseignant';
 import { messageErreur } from '../../../../core/utils/erreur';
@@ -25,6 +26,8 @@ export class ModifierClasse implements OnInit {
   loading = signal(true);
   saving = false;
   errorMessage = '';
+
+  niveaux = NIVEAUX;
 
   classeForm = this.fb.nonNullable.group({
     nom: ['', Validators.required],

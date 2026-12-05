@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { AbsenceService } from '../../services/absence';
 import { ClasseService } from '../../../classes/services/classe';
+import { MesAffectations } from '../../../../core/services/mes-affectations';
 import { AnneeService } from '../../../../core/services/annee';
 import { Classe } from '../../../../core/models/classe';
 import { Absence } from '../../../../core/models/absence';
@@ -28,6 +29,7 @@ export class Absences implements OnInit {
   private fb = inject(FormBuilder);
   private absenceService = inject(AbsenceService);
   private classeService = inject(ClasseService);
+  private mesAffectations = inject(MesAffectations);
   private anneeService = inject(AnneeService);
 
   onglet = signal<'appel' | 'liste'>('appel');
@@ -60,7 +62,7 @@ export class Absences implements OnInit {
   edit = { heures: 1, justifiee: false, motif: '' };
 
   ngOnInit() {
-    this.classeService.getAll().subscribe(c => this.classes.set(c));
+    this.classeService.getAll().subscribe(c => this.mesAffectations.filtrerClasses(c).subscribe(f => this.classes.set(f)));
     this.anneeService.liste().subscribe(a => this.annees.set(a));
     this.anneeService.courante().subscribe(a => this.filtreForm.patchValue({ anneeScolaire: a.libelle }));
   }

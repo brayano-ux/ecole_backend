@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ClasseService } from '../../services/classe';
+import { NIVEAUX } from '../../../../core/models/classe';
 import { EnseignantService } from '../../../enseignants/services/enseignant';
 import { Enseignant } from '../../../../core/models/enseignant';
 import { messageErreur } from '../../../../core/utils/erreur';
@@ -22,6 +23,8 @@ export class NouvelleClasse implements OnInit {
 
   loading = false;
   errorMessage = '';
+
+  niveaux = NIVEAUX;
 
   classeForm = this.fb.nonNullable.group({
     nom: ['', Validators.required],

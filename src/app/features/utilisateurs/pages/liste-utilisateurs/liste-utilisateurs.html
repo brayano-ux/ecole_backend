@@ -9,7 +9,7 @@
 
   <form [formGroup]="form" (ngSubmit)="enregistrer()" class="carte space-y-4" novalidate>
     <h2 class="text-base font-semibold text-slate-900">{{ enEdition() === null ? 'Nouveau compte' : 'Modifier le compte' }}</h2>
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
       <div>
         <label class="etiquette" for="nom">Nom complet</label>
         <input id="nom" class="champ" formControlName="nom" placeholder="Ex : Marie Ngo" />
@@ -24,6 +24,17 @@
           @for (r of roles; track r.value) { <option [value]="r.value">{{ r.label }}</option> }
         </select>
       </div>
+      @if (estEnseignant) {
+      <div>
+        <label class="etiquette" for="fiche">Fiche enseignant</label>
+        <select id="fiche" class="champ" formControlName="enseignantId" (change)="choisirFiche()">
+          <option [ngValue]="null" disabled>Choisir l'enseignant</option>
+          @for (e of enseignants(); track e.id) {
+            <option [ngValue]="e.id" [disabled]="ficheDejaReliee(e.id)">{{ e.nom }} {{ e.prenom }}{{ ficheDejaReliee(e.id) ? ' (a déjà un compte)' : '' }}</option>
+          }
+        </select>
+      </div>
+      }
       @if (enEdition() === null) {
       <div>
         <label class="etiquette" for="mdp">Mot de passe initial</label>
@@ -55,13 +66,18 @@
       <p class="p-6 text-sm text-slate-500">Chargement...</p>
     } @else {
     <table class="tableau">
-      <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th class="text-right">Actions</th></tr></thead>
+      <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Fiche enseignant</th><th class="text-right">Actions</th></tr></thead>
       <tbody>
         @for (c of comptes(); track c.id) {
         <tr>
           <td class="font-medium text-slate-900">{{ c.nom }} @if (c.id === moi?.id) { <span class="badge bg-slate-100 text-slate-600 ml-1">vous</span> }</td>
           <td>{{ c.email }}</td>
           <td><span class="badge bg-indigo-50 text-indigo-700">{{ libelleRole(c.role) }}</span></td>
+          <td>
+            @if (c.role === 'ENSEIGNANT') {
+              @if (c.enseignantNom) { {{ c.enseignantNom }} } @else { <span class="badge bg-amber-50 text-amber-700">non reliée</span> }
+            } @else { <span class="text-slate-400">—</span> }
+          </td>
           <td class="text-right whitespace-nowrap">
             <button class="lien-action" (click)="modifier(c)">Modifier</button>
             <button class="lien-action" (click)="ouvrirReinitialisation(c)">Mot de passe</button>

@@ -12,6 +12,9 @@ export interface User {
   nom: string;
   email?: string;
   role: Role;
+  /** Fiche enseignant reliée (comptes ENSEIGNANT) */
+  enseignantId?: number | null;
+  enseignantNom?: string | null;
 }
 
 export interface LoginResponse {
@@ -23,6 +26,7 @@ export interface CompteCreation {
   nom: string;
   email: string;
   role: Role;
+  enseignantId?: number | null;
   motDePasse: string;
 }
 
@@ -30,4 +34,5 @@ export interface CompteModification {
   nom: string;
   email: string;
   role: Role;
+  enseignantId?: number | null;
 }

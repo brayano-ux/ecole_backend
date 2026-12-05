@@ -53,11 +53,15 @@
           <label for="niveau" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
             Niveau <span class="text-rose-500">*</span>
           </label>
-          <input id="niveau"
-                 type="text"
+          <select id="niveau"
                  formControlName="niveau"
-                 placeholder="ex: 6ème"
-                 class="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white rounded-xl border border-slate-200 shadow-sm transition-all duration-150 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 placeholder:text-slate-400 placeholder:font-normal" />
+                 class="w-full px-3.5 py-2.5 text-sm font-medium text-slate-900 bg-white rounded-xl border border-slate-200 shadow-sm transition-all duration-150 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20">
+            <option value="" disabled>Choisir le niveau</option>
+            @for (n of niveaux; track n) { <option [value]="n">{{ n }}</option> }
+            @if (classeForm.controls.niveau.value && !niveaux.includes(classeForm.controls.niveau.value)) {
+              <option [value]="classeForm.controls.niveau.value">{{ classeForm.controls.niveau.value }}</option>
+            }
+          </select>
         </div>
 
         <!-- Professeur principal -->

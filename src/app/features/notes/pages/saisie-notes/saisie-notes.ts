@@ -11,6 +11,8 @@ import { SEQUENCES } from '../../../../core/models/note';
 import { AnneeService } from '../../../../core/services/annee';
 import { AnneeScolaire } from '../../../../core/models/annee-scolaire';
 import { messageErreur } from '../../../../core/utils/erreur';
+import { MesAffectations } from '../../../../core/services/mes-affectations';
+import { AffectationMatiere } from '../../../../core/models/affectation';
 
 @Component({
   selector: 'app-saisie-notes',
@@ -26,6 +28,16 @@ export class SaisieNotes implements OnInit {
   private matiereService = inject(MatiereService);
   private router = inject(Router);
   private anneeService = inject(AnneeService);
+  private mesAffectations = inject(MesAffectations);
+  /** null : toutes les matières ; sinon attributions de l'enseignant connecté */
+  restrictions = signal<AffectationMatiere[] | null>(null);
+  classeChoisie = signal(0);
+  matieresProposees = computed(() => {
+    const r = this.restrictions();
+    if (r === null) return this.matieres();
+    const classeId = this.classeChoisie();
+    return this.matieres().filter(m => r.some(a => a.classeId === classeId && a.matiereId === m.id));
+  });
   annees = signal<AnneeScolaire[]>([]);
   successMessage = '';
 
@@ -58,7 +70,13 @@ export class SaisieNotes implements OnInit {
   ngOnInit() {
     this.anneeService.liste().subscribe(a => this.annees.set(a));
     this.anneeService.courante().subscribe(a => this.noteForm.patchValue({ anneeScolaire: a.libelle }));
-    this.classeService.getAll().subscribe(data => this.classes.set(data));
+    this.mesAffectations.restrictions().subscribe(r => {
+      this.restrictions.set(r);
+      if (r !== null && r.length === 0) {
+        this.errorMessage = "Aucune classe ne vous est attribuée. Demandez à la direction de vous affecter vos matières (Matières > Affecter).";
+      }
+    });
+    this.classeService.getAll().subscribe(c => this.mesAffectations.filtrerClasses(c).subscribe(f => this.classes.set(f)));
     this.matiereService.getAll().subscribe({
       next: (data) => {
         this.matieres.set(data);
@@ -69,7 +87,9 @@ export class SaisieNotes implements OnInit {
   }
 
   onClasseChange() {
-    const classeId = this.noteForm.get('classeId')!.value;
+    const classeId = Number(this.noteForm.get('classeId')!.value);
+    this.classeChoisie.set(classeId);
+    if (this.restrictions() !== null) this.noteForm.patchValue({ matiereId: 0 });
     const anneeScolaire = this.noteForm.get('anneeScolaire')!.value;
 
     if (!classeId || !anneeScolaire) {
