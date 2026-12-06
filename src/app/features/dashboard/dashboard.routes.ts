@@ -25,6 +25,7 @@ export const DASHBOARD_ROUTES: Routes = [
 
   // Direction
   { path: 'annees', canActivate: [directeurGuard], loadChildren: () => import('../annees/annees.routes').then(m => m.ANNEES_ROUTES) },
+  { path: 'etablissement', canActivate: [directeurGuard], loadChildren: () => import('../etablissement/etablissement.routes').then(m => m.ETABLISSEMENT_ROUTES) },
 
   // Administration
   { path: 'comptes', canActivate: [adminGuard], loadChildren: () => import('../utilisateurs/utilisateurs.routes').then(m => m.UTILISATEURS_ROUTES) },

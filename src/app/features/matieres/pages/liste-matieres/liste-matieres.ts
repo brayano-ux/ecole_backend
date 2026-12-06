@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MatiereService } from '../../services/matiere';
 import { ClasseService } from '../../../classes/services/classe';
 import { EnseignantService } from '../../../enseignants/services/enseignant';
-import { Matiere, ClasseCoefficient } from '../../../../core/models/matiere';
+import { Matiere, ClasseCoefficient, GroupeMatiere, GROUPES_MATIERE } from '../../../../core/models/matiere';
 import { Classe } from '../../../../core/models/classe';
 import { Enseignant } from '../../../../core/models/enseignant';
 import { messageErreur } from '../../../../core/utils/erreur';
@@ -15,6 +15,7 @@ interface LigneClasse {
   enseignee: boolean;
   coefficient: number;
   enseignantId: number | null;
+  competence: string;
 }
 
 @Component({
@@ -45,8 +46,15 @@ export class ListeMatieres implements OnInit {
   enEdition: number | null = null;
 
   matiereForm = this.fb.nonNullable.group({
-    nom: ['', Validators.required]
+    nom: ['', Validators.required],
+    groupe: ['COMPLEMENTAIRE' as GroupeMatiere]
   });
+
+  groupes = GROUPES_MATIERE;
+
+  libelleGroupe(g?: string | null) {
+    return GROUPES_MATIERE.find(x => x.valeur === g)?.libelle ?? 'Matières complémentaires';
+  }
 
   nbCochees = computed(() => this.lignes().filter(l => l.enseignee).length);
 
@@ -74,7 +82,7 @@ export class ListeMatieres implements OnInit {
   private preparerLignes(m: Matiere | null) {
     this.lignes.set(this.classes().map(classe => {
       const a = m?.classes?.find(x => x.classeId === classe.id);
-      return { classe, enseignee: !!a, coefficient: a?.coefficient ?? 1, enseignantId: a?.enseignantId ?? null };
+      return { classe, enseignee: !!a, coefficient: a?.coefficient ?? 1, enseignantId: a?.enseignantId ?? null, competence: a?.competence ?? '' };
     }));
   }
 
@@ -97,14 +105,14 @@ export class ListeMatieres implements OnInit {
   modifier(m: Matiere) {
     this.enEdition = m.id;
     this.messages();
-    this.matiereForm.reset({ nom: m.nom });
+    this.matiereForm.reset({ nom: m.nom, groupe: m.groupe ?? 'COMPLEMENTAIRE' });
     this.preparerLignes(m);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   annulerModification() {
     this.enEdition = null;
-    this.matiereForm.reset({ nom: '' });
+    this.matiereForm.reset({ nom: '', groupe: 'COMPLEMENTAIRE' });
     this.preparerLignes(null);
   }
 
@@ -122,14 +130,15 @@ export class ListeMatieres implements OnInit {
       return;
     }
     const classes: ClasseCoefficient[] = choisies.map(l => ({
-      classeId: l.classe.id, coefficient: Number(l.coefficient), enseignantId: l.enseignantId
+      classeId: l.classe.id, coefficient: Number(l.coefficient), enseignantId: l.enseignantId,
+      competence: l.competence?.trim() || null
     }));
-    const nom = this.matiereForm.getRawValue().nom;
+    const { nom, groupe } = this.matiereForm.getRawValue();
     const id = this.enEdition;
     this.saving.set(true);
     const requete = id === null
-      ? this.matiereService.create({ nom, classes })
-      : this.matiereService.update(id, { nom, classes });
+      ? this.matiereService.create({ nom, groupe, classes })
+      : this.matiereService.update(id, { nom, groupe, classes });
     requete.subscribe({
       next: (m) => {
         this.saving.set(false);

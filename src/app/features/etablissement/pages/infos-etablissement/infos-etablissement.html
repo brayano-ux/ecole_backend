@@ -1,0 +1,77 @@
+<div class="page">
+  <div class="carte">
+    <h1 class="titre-page">Établissement</h1>
+    <p class="sous-titre">Informations imprimées sur les bulletins : en-tête bilingue, chef d'établissement, seuils des mérites, logo et cachet.</p>
+  </div>
+
+  @if (errorMessage()) { <div class="alerte-erreur" role="alert">{{ errorMessage() }}</div> }
+  @if (successMessage()) { <div class="alerte-succes" role="status">{{ successMessage() }}</div> }
+
+  @if (loading()) { <div class="carte"><p class="text-sm text-slate-500">Chargement...</p></div> } @else {
+  <form [formGroup]="form" (ngSubmit)="enregistrer()" class="space-y-6" novalidate>
+    <div class="carte space-y-4">
+      <h2 class="text-base font-semibold text-slate-900">En-tête du bulletin</h2>
+      <p class="text-xs text-slate-500">« République du Cameroun / Paix - Travail - Patrie » et le ministère sont imprimés automatiquement.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="etiquette" for="nomFr">Nom de l'établissement (français)</label><input id="nomFr" class="champ" formControlName="nomFr" /></div>
+        <div><label class="etiquette" for="nomEn">Nom de l'établissement (anglais)</label><input id="nomEn" class="champ" formControlName="nomEn" /></div>
+        <div><label class="etiquette" for="drFr">Délégation régionale (français)</label><input id="drFr" class="champ" formControlName="delegationRegionaleFr" placeholder="DÉLÉGATION RÉGIONALE DU CENTRE" /></div>
+        <div><label class="etiquette" for="drEn">Délégation régionale (anglais)</label><input id="drEn" class="champ" formControlName="delegationRegionaleEn" placeholder="REGIONAL DELEGATION OF CENTRE" /></div>
+        <div><label class="etiquette" for="ddFr">Délégation départementale (français)</label><input id="ddFr" class="champ" formControlName="delegationDepartementaleFr" placeholder="DÉLÉGATION DÉPARTEMENTALE DU MFOUNDI" /></div>
+        <div><label class="etiquette" for="ddEn">Délégation départementale (anglais)</label><input id="ddEn" class="champ" formControlName="delegationDepartementaleEn" placeholder="DIVISIONAL DELEGATION OF MFOUNDI" /></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div><label class="etiquette" for="bp">Boîte postale</label><input id="bp" class="champ" formControlName="boitePostale" /></div>
+        <div><label class="etiquette" for="ville">Ville</label><input id="ville" class="champ" formControlName="ville" /></div>
+        <div><label class="etiquette" for="tel">Téléphone</label><input id="tel" class="champ" formControlName="telephone" /></div>
+      </div>
+    </div>
+
+    <div class="carte space-y-4">
+      <h2 class="text-base font-semibold text-slate-900">Chef d'établissement (signature du bulletin)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="etiquette" for="chefTitre">Titre</label><input id="chefTitre" class="champ" formControlName="chefTitre" placeholder="Le Principal" /></div>
+        <div><label class="etiquette" for="chefNom">Nom</label><input id="chefNom" class="champ" formControlName="chefNom" /></div>
+      </div>
+    </div>
+
+    <div class="carte space-y-4">
+      <h2 class="text-base font-semibold text-slate-900">Mérites et sanctions de travail (moyenne générale)</h2>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div><label class="etiquette" for="th">Tableau d'honneur dès</label><input id="th" type="number" step="0.25" class="champ" formControlName="seuilTableauHonneur" /></div>
+        <div><label class="etiquette" for="enc">Encouragements dès</label><input id="enc" type="number" step="0.25" class="champ" formControlName="seuilEncouragement" /></div>
+        <div><label class="etiquette" for="fel">Félicitations dès</label><input id="fel" type="number" step="0.25" class="champ" formControlName="seuilFelicitations" /></div>
+        <div><label class="etiquette" for="av">Avertissement sous</label><input id="av" type="number" step="0.25" class="champ" formControlName="seuilAvertissement" /></div>
+        <div><label class="etiquette" for="bl">Blâme sous</label><input id="bl" type="number" step="0.25" class="champ" formControlName="seuilBlame" /></div>
+      </div>
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn-primaire" [disabled]="saving()">{{ saving() ? 'Enregistrement...' : 'Enregistrer' }}</button>
+    </div>
+  </form>
+
+  <div class="carte space-y-4">
+    <h2 class="text-base font-semibold text-slate-900">Logo et cachet</h2>
+    <p class="text-xs text-slate-500">PNG ou JPEG, 3 Mo maximum. Sans logo choisi, celui fourni avec l'application est utilisé ; sans cachet, la zone reste vide pour le tampon manuel.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="space-y-2">
+        <p class="etiquette">Logo (centre de l'en-tête)</p>
+        @if (logo()) { <img [src]="logo()" alt="Logo" class="h-24 object-contain border rounded-lg p-1" /> } @else { <p class="text-sm text-slate-500">Logo par défaut</p> }
+        <div class="flex gap-2 items-center">
+          <label class="btn-secondaire cursor-pointer">Choisir une image<input type="file" accept="image/png,image/jpeg" class="hidden" (change)="choisirImage('logo', $event)" /></label>
+          @if (logo()) { <button type="button" class="lien-danger" (click)="reinitialiserImage('logo')">Revenir au logo par défaut</button> }
+        </div>
+      </div>
+      <div class="space-y-2">
+        <p class="etiquette">Cachet (signature de l'administration)</p>
+        @if (cachet()) { <img [src]="cachet()" alt="Cachet" class="h-24 object-contain border rounded-lg p-1" /> } @else { <p class="text-sm text-slate-500">Aucun cachet (tampon à la main)</p> }
+        <div class="flex gap-2 items-center">
+          <label class="btn-secondaire cursor-pointer">Choisir une image<input type="file" accept="image/png,image/jpeg" class="hidden" (change)="choisirImage('cachet', $event)" /></label>
+          @if (cachet()) { <button type="button" class="lien-danger" (click)="reinitialiserImage('cachet')">Retirer le cachet</button> }
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>

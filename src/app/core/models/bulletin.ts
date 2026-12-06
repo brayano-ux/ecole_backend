@@ -1,11 +1,46 @@
+export type Groupe = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'COMPLEMENTAIRE';
+
 export interface LigneMatiere {
   matiere: string;
+  groupe: Groupe;
+  enseignant: string;
+  competence: string | null;
+  /** Valeur de chaque colonne de la période (séquence ou trimestre), null si non saisie */
+  notesSequences: (number | null)[];
+  /** Moyenne de la matière sur la période */
   note: number;
   coefficient: number;
   total: number;
+  rang: number;
+  moyenneMin: number;
+  moyenneMax: number;
   moyenneClasseMatiere: number;
+  cote: string;
+  observation: string;
   appreciation: string;
-  enseignant: string;
+}
+
+export interface SousTotal {
+  groupe: Groupe;
+  libelle: string;
+  totalCoefficients: number;
+  totalPoints: number;
+  moyenne: number;
+  rang: number;
+}
+
+export interface Merites {
+  tableauHonneur: boolean;
+  encouragements: boolean;
+  felicitations: boolean;
+  avertissementTravail: boolean;
+  blameTravail: boolean;
+}
+
+export interface Rappel {
+  libelle: string;
+  moyenne: number | null;
+  rang: number | null;
 }
 
 export interface Bulletin {
@@ -15,20 +50,34 @@ export interface Bulletin {
   sexe: string;
   dateNaissance: string;
   lieuNaissance: string;
+  nomParent: string;
+  telephoneParent: string;
   classeNom: string;
   effectifClasse: number;
   redoublant: boolean;
   professeurPrincipal: string;
+  /** « Séquence N », « Trimestre N » ou « Annuel » */
   trimestre: string;
+  titre: string;
   anneeScolaire: string;
+  /** En-têtes des colonnes de notes (« Séq. 1 », « Trim. 2 »...) */
+  colonnes: string[];
+  sequences: string[];
   matieres: LigneMatiere[];
+  groupes: SousTotal[];
   totalPoints: number;
   totalCoefficients: number;
   moyenneGenerale: number;
-  rang: number;
+  rang: number | null;
   moyennePlusForte: number;
   moyennePlusFaible: number;
   moyenneClasse: number;
+  tauxReussite: number;
+  appreciationMoyenne: string;
+  cote: string;
+  observation: string;
+  merites: Merites;
+  rappels: Rappel[];
 }
 
 export interface CompletBulletinRequest {
@@ -42,6 +91,10 @@ export interface CompletBulletinRequest {
   discipline: string;
   appreciationGenerale: string;
   decision: string;
+  exclusionJours: number;
+  consignesHeures: number;
+  avertissementConduite: boolean;
+  blameConduite: boolean;
 }
 
 export interface BulletinInfos {
@@ -58,6 +111,10 @@ export interface BulletinInfos {
   heuresJustifieesRelevees: number;
   heuresNonJustifieesRelevees: number;
   enregistre: boolean;
+  exclusionJours: number;
+  consignesHeures: number;
+  avertissementConduite: boolean;
+  blameConduite: boolean;
 }
 
 export interface LigneDecision {

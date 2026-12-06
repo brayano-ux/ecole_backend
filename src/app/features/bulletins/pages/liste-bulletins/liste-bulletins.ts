@@ -8,7 +8,7 @@ import { AnneeService } from '../../../../core/services/annee';
 import { TokenService } from '../../../../core/services/token';
 import { Eleve } from '../../../../core/models/eleve';
 import { Classe } from '../../../../core/models/classe';
-import { AnneeScolaire, TRIMESTRES } from '../../../../core/models/annee-scolaire';
+import { AnneeScolaire, TRIMESTRES, SEQUENCES_PAR_TRIMESTRE } from '../../../../core/models/annee-scolaire';
 import { Bulletin, BulletinInfos, DECISIONS_FIN_ANNEE, LigneDecision } from '../../../../core/models/bulletin';
 import { messageErreur, messageErreurBlob, telechargerBlob } from '../../../../core/utils/erreur';
 
@@ -28,6 +28,8 @@ export default class ListeBulletins implements OnInit {
   private tokenService = inject(TokenService);
 
   trimestres = TRIMESTRES;
+  /** Périodes de bulletin : chaque trimestre, ou chacune de ses deux séquences */
+  sequencesParTrimestre = SEQUENCES_PAR_TRIMESTRE;
   decisionsPossibles = [...DECISIONS_FIN_ANNEE, 'Travail satisfaisant', 'Doit fournir plus d\'efforts', 'Avertissement travail', 'Blâme'];
   /** Seule la direction enregistre les décisions (règle aussi appliquée par le serveur). */
   peutDecider = this.tokenService.hasRole('ADMIN', 'DIRECTEUR');
@@ -55,8 +57,23 @@ export default class ListeBulletins implements OnInit {
     retards: [0, Validators.min(0)],
     discipline: ['Aucune sanction.'],
     appreciationGenerale: [''],
-    decision: ['']
+    decision: [''],
+    exclusionJours: [0, Validators.min(0)],
+    consignesHeures: [0, Validators.min(0)],
+    avertissementConduite: [false],
+    blameConduite: [false]
   });
+
+  /** « 1er », « 1re », « 15e » */
+  rangTexte(rang: number | null | undefined, sexe?: string): string {
+    if (rang == null) return '—';
+    if (rang === 1) return sexe === 'F' ? '1re' : '1er';
+    return rang + 'e';
+  }
+
+  lignesDuGroupe(b: Bulletin, groupe: string) {
+    return b.matieres.filter(m => m.groupe === groupe);
+  }
 
   classeForm = this.fb.nonNullable.group({
     classeId: [0, [Validators.required, Validators.min(1)]],
@@ -132,7 +149,11 @@ export default class ListeBulletins implements OnInit {
           retards: inf.retards ?? 0,
           discipline: inf.discipline || 'Aucune sanction.',
           appreciationGenerale: inf.appreciationGenerale ?? '',
-          decision: inf.decision ?? ''
+          decision: inf.decision ?? '',
+          exclusionJours: inf.exclusionJours ?? 0,
+          consignesHeures: inf.consignesHeures ?? 0,
+          avertissementConduite: !!inf.avertissementConduite,
+          blameConduite: !!inf.blameConduite
         });
       },
       error: () => {}
@@ -149,7 +170,11 @@ export default class ListeBulletins implements OnInit {
       retards: c.retards ?? 0,
       discipline: c.discipline ?? '',
       appreciationGenerale: c.appreciationGenerale ?? '',
-      decision: c.decision ?? ''
+      decision: c.decision ?? '',
+      exclusionJours: c.exclusionJours ?? 0,
+      consignesHeures: c.consignesHeures ?? 0,
+      avertissementConduite: !!c.avertissementConduite,
+      blameConduite: !!c.blameConduite
     };
   }
 

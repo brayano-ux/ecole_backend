@@ -7,6 +7,7 @@ export interface AffectationMatiere {
   coefficient: number;
   enseignantId?: number | null;
   enseignantNom?: string | null;
+  competence?: string | null;
 }
 
 export interface AffectationMatiereRequest {
@@ -14,4 +15,5 @@ export interface AffectationMatiereRequest {
   matiereId: number;
   coefficient: number;
   enseignantId?: number | null;
+  competence?: string | null;
 }

@@ -7,12 +7,24 @@ export interface Matiere {
   coefficient: number;
   /** Coefficient (et enseignant) de la matière dans chaque classe où elle est enseignée */
   classes?: AffectationMatiere[];
+  /** Groupe sur le bulletin */
+  groupe?: GroupeMatiere;
 }
+
+export type GroupeMatiere = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'COMPLEMENTAIRE';
+
+export const GROUPES_MATIERE: { valeur: GroupeMatiere; libelle: string }[] = [
+  { valeur: 'LITTERAIRE', libelle: 'Matières littéraires' },
+  { valeur: 'SCIENTIFIQUE', libelle: 'Matières scientifiques' },
+  { valeur: 'COMPLEMENTAIRE', libelle: 'Matières complémentaires' }
+];
 
 export interface ClasseCoefficient {
   classeId: number;
   coefficient: number;
   enseignantId?: number | null;
+  /** Compétence évaluée, imprimée sous la matière sur le bulletin */
+  competence?: string | null;
 }
 
 export interface MatiereRequest {
@@ -20,4 +32,5 @@ export interface MatiereRequest {
   coefficient?: number;
   /** Création : obligatoire. Modification : la liste complète des classes de la matière. */
   classes?: ClasseCoefficient[];
+  groupe?: GroupeMatiere;
 }

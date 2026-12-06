@@ -38,6 +38,7 @@ export class DashboardLayout implements OnInit {
     { label: 'Dépenses', path: '/dashboard/depenses', icon: 'fa-solid fa-money-bill-wave', roles: this.gestion },
     { label: 'Recettes', path: '/dashboard/recettes', icon: 'fa-solid fa-wallet', roles: this.gestion },
     { label: 'Années scolaires', path: '/dashboard/annees', icon: 'fa-solid fa-calendar-days', roles: ['ADMIN', 'DIRECTEUR'] },
+    { label: 'Établissement', path: '/dashboard/etablissement', icon: 'fa-solid fa-building-columns', roles: ['ADMIN', 'DIRECTEUR'] },
     { label: 'Comptes', path: '/dashboard/comptes', icon: 'fa-solid fa-users-gear', roles: ['ADMIN'] },
     { label: 'Sauvegardes', path: '/dashboard/sauvegardes', icon: 'fa-solid fa-database', roles: ['ADMIN'] }
   ];
