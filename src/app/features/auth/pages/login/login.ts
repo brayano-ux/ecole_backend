@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth';
+import { InstallationService } from '../../services/installation';
 import { messageErreur } from '../../../../core/utils/erreur';
 
 @Component({
@@ -11,19 +12,31 @@ import { messageErreur } from '../../../../core/utils/erreur';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
-export class Login {
+export class Login implements OnInit {
   errorMessage = '';
   loading = false;
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private installation = inject(InstallationService);
+
+  /** Premier lancement (aucun compte) : écran de configuration. */
+  ngOnInit() {
+    this.installation.etat().subscribe({
+      next: e => { if (e.aInstaller) this.router.navigate(['/installation']); },
+      error: () => {}
+    });
+  }
 
   /** Page demandée avant la redirection vers la connexion. */
   private retour = this.route.snapshot.queryParamMap.get('retour');
   infoMessage = this.route.snapshot.queryParamMap.has('expire')
     ? 'Votre session a expiré. Veuillez vous reconnecter.'
-    : '';
+    : this.route.snapshot.queryParamMap.has('restauree')
+      ? 'Les données ont été restaurées. Reconnectez-vous.'
+      : '';
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],

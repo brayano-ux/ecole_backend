@@ -6,5 +6,6 @@ import { ForgotPassword } from './pages/forgot-password/forgot-password';
 export const AUTH_ROUTES: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
-  { path: 'forgot-password', component: ForgotPassword }
+  { path: 'forgot-password', component: ForgotPassword },
+  { path: 'installation', loadComponent: () => import('./pages/installation/installation').then(m => m.Installation) }
 ];

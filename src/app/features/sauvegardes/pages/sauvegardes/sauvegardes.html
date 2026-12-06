@@ -12,7 +12,7 @@
 
   @if (dossier()) {
   <div class="alerte-info">
-    <span>Dossier sur le serveur : <code class="font-mono text-xs">{{ dossier() }}</code>. Copiez régulièrement ces fichiers sur un support externe (clé USB, cloud).</span>
+    <span>Dossier {{ restaurationPossible() ? 'sur ce poste' : 'sur le serveur' }} : <code class="font-mono text-xs">{{ dossier() }}</code>. Copiez régulièrement ces fichiers sur un support externe (clé USB, cloud).</span>
   </div>
   }
 
@@ -28,12 +28,26 @@
           <td class="font-mono text-xs">{{ s.nom }}</td>
           <td>{{ s.date | date:'dd/MM/yyyy HH:mm' }}</td>
           <td>{{ taille(s.taille) }}</td>
-          <td class="text-right"><button class="lien-action" (click)="telecharger(s)">Télécharger</button></td>
+          <td class="text-right whitespace-nowrap">
+            <button class="lien-action" (click)="telecharger(s)">Télécharger</button>
+            @if (restaurationPossible()) { <button class="lien-danger" [disabled]="enCours()" (click)="restaurer(s)">Restaurer</button> }
+          </td>
         </tr>
         }
       </tbody>
     </table>
     }
   </div>
+  @if (restaurationPossible()) {
+  <div class="carte space-y-3">
+    <h2 class="text-base font-semibold text-slate-900">Récupérer des données d'un autre poste</h2>
+    <p class="text-sm text-slate-600">Sur l'ancien poste, téléchargez une sauvegarde (.sql.gz), puis choisissez-la ici. Toutes les données de ce poste seront remplacées (elles sont d'abord sauvegardées).</p>
+    <label class="btn-secondaire cursor-pointer inline-flex" [class.opacity-50]="enCours()">
+      Choisir un fichier de sauvegarde
+      <input type="file" accept=".gz" class="hidden" [disabled]="enCours()" (change)="importer($event)" />
+    </label>
+  </div>
+  } @else {
   <p class="text-xs text-slate-500">Restauration : <code class="font-mono">gunzip -c fichier.sql.gz | mysql -u root gestion_ecole</code> (à faire par un technicien, application arrêtée).</p>
+  }
 </div>

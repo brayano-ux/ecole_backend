@@ -17,6 +17,15 @@ export class SauvegardeService {
     return this.http.post<Sauvegarde>(this.apiUrl, {});
   }
 
+  restaurer(nom: string): Observable<{ sauvegardeAvant: string }> {
+    return this.http.post<{ sauvegardeAvant: string }>(`${this.apiUrl}/${encodeURIComponent(nom)}/restaurer`, {});
+  }
+
+  importer(fichier: File): Observable<{ sauvegardeAvant: string }> {
+    return this.http.post<{ sauvegardeAvant: string }>(`${this.apiUrl}/importer`, fichier,
+      { headers: { 'Content-Type': 'application/octet-stream' } });
+  }
+
   telecharger(nom: string): Observable<Blob> {
     return this.http.get(`${this.apiUrl}/${encodeURIComponent(nom)}`, { responseType: 'blob' });
   }

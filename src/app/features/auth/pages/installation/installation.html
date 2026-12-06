@@ -1,0 +1,58 @@
+<div class="min-h-screen bg-slate-50/50 flex flex-col justify-center py-10 px-4">
+  <div class="mx-auto w-full max-w-xl">
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-8 shadow-sm space-y-6">
+      <header class="text-center">
+        <div class="w-12 h-12 bg-indigo-600 text-white rounded-xl mx-auto flex items-center justify-center mb-4">
+          <i class="fa-solid fa-graduation-cap text-xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bienvenue dans École Numérique</h1>
+        <p class="mt-1.5 text-sm text-slate-500">Premier lancement : indiquez votre établissement et créez le compte administrateur de ce poste.</p>
+      </header>
+
+      @if (errorMessage()) { <div class="alerte-erreur" role="alert">{{ errorMessage() }}</div> }
+
+      <form [formGroup]="form" (ngSubmit)="installer()" novalidate class="space-y-6">
+        <fieldset class="space-y-4">
+          <legend class="text-sm font-semibold text-slate-900 mb-2">Établissement</legend>
+          <div>
+            <label class="etiquette" for="nomEtab">Nom de l'établissement <span class="text-rose-500">*</span></label>
+            <input id="nomEtab" class="champ" formControlName="nomEtablissement" placeholder="Ex : Collège Bilingue de la Réussite" />
+          </div>
+          <div>
+            <label class="etiquette" for="nomEtabEn">Nom en anglais (en-tête bilingue des bulletins)</label>
+            <input id="nomEtabEn" class="champ" formControlName="nomEtablissementEn" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="etiquette" for="ville">Ville</label><input id="ville" class="champ" formControlName="ville" /></div>
+            <div><label class="etiquette" for="tel">Téléphone</label><input id="tel" class="champ" formControlName="telephone" /></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="space-y-4">
+          <legend class="text-sm font-semibold text-slate-900 mb-2">Compte administrateur</legend>
+          <div>
+            <label class="etiquette" for="nom">Votre nom <span class="text-rose-500">*</span></label>
+            <input id="nom" class="champ" formControlName="nom" autocomplete="name" />
+          </div>
+          <div>
+            <label class="etiquette" for="email">Email (identifiant de connexion) <span class="text-rose-500">*</span></label>
+            <input id="email" type="email" class="champ" formControlName="email" autocomplete="username" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="etiquette" for="mdp">Mot de passe <span class="text-rose-500">*</span></label>
+              <input id="mdp" type="password" class="champ" formControlName="motDePasse" autocomplete="new-password" />
+            </div>
+            <div>
+              <label class="etiquette" for="conf">Confirmation <span class="text-rose-500">*</span></label>
+              <input id="conf" type="password" class="champ" formControlName="confirmation" autocomplete="new-password" />
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">8 caractères minimum. Notez-le bien : il n'y a pas de récupération en ligne sur la version installable.</p>
+        </fieldset>
+
+        <button type="submit" class="btn-primaire w-full" [disabled]="enCours()">{{ enCours() ? 'Configuration...' : 'Commencer' }}</button>
+      </form>
+    </div>
+  </div>
+</div>
