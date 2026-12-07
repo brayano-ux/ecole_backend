@@ -1,4 +1,12 @@
-export type Groupe = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'COMPLEMENTAIRE';
+export type Groupe = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'PROFESSIONNEL' | 'COMPLEMENTAIRE';
+
+/** Modèle du PDF : enseignement général ou technique */
+export type ModeleBulletin = 'GENERAL' | 'TECHNIQUE';
+
+export const MODELES_BULLETIN: { valeur: ModeleBulletin; libelle: string }[] = [
+  { valeur: 'GENERAL', libelle: 'Enseignement général' },
+  { valeur: 'TECHNIQUE', libelle: 'Enseignement technique' }
+];
 
 export interface LigneMatiere {
   matiere: string;
@@ -7,11 +15,11 @@ export interface LigneMatiere {
   competence: string | null;
   /** Valeur de chaque colonne de la période (séquence ou trimestre), null si non saisie */
   notesSequences: (number | null)[];
-  /** Moyenne de la matière sur la période */
-  note: number;
+  /** Moyenne de la matière sur la période ; null si l'élève n'a pas de note (voir appreciation : « Absent ») */
+  note: number | null;
   coefficient: number;
-  total: number;
-  rang: number;
+  total: number | null;
+  rang: number | null;
   moyenneMin: number;
   moyenneMax: number;
   moyenneClasseMatiere: number;
@@ -27,6 +35,9 @@ export interface SousTotal {
   totalPoints: number;
   moyenne: number;
   rang: number;
+  moyenneClasse: number | null;
+  moyenneMin: number | null;
+  moyenneMax: number | null;
 }
 
 export interface Merites {
@@ -78,6 +89,11 @@ export interface Bulletin {
   observation: string;
   merites: Merites;
   rappels: Rappel[];
+  nombreAdmis: number;
+  groupesTechniques: SousTotal[];
+  rappelsTrimestres: Rappel[];
+  /** Photo de l'élève (data URL) */
+  photo: string | null;
 }
 
 export interface CompletBulletinRequest {
@@ -95,6 +111,8 @@ export interface CompletBulletinRequest {
   consignesHeures: number;
   avertissementConduite: boolean;
   blameConduite: boolean;
+  exclusionDefinitive: boolean;
+  modele?: ModeleBulletin;
 }
 
 export interface BulletinInfos {
@@ -115,6 +133,7 @@ export interface BulletinInfos {
   consignesHeures: number;
   avertissementConduite: boolean;
   blameConduite: boolean;
+  exclusionDefinitive: boolean;
 }
 
 export interface LigneDecision {

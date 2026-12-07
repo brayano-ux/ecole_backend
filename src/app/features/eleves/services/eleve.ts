@@ -25,6 +25,19 @@ export class EleveService {
     return this.http.put<Eleve>(`${this.apiUrl}/${id}`, eleve);
   }
 
+  /** Photo en data URL, ou null si l'élève n'en a pas. */
+  getPhoto(id: number): Observable<{ image: string | null }> {
+    return this.http.get<{ image: string | null }>(`${this.apiUrl}/${id}/photo`);
+  }
+
+  enregistrerPhoto(id: number, image: string): Observable<Eleve> {
+    return this.http.put<Eleve>(`${this.apiUrl}/${id}/photo`, { image });
+  }
+
+  supprimerPhoto(id: number): Observable<Eleve> {
+    return this.http.delete<Eleve>(`${this.apiUrl}/${id}/photo`);
+  }
+
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

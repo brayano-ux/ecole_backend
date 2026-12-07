@@ -11,11 +11,12 @@ export interface Matiere {
   groupe?: GroupeMatiere;
 }
 
-export type GroupeMatiere = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'COMPLEMENTAIRE';
+export type GroupeMatiere = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'PROFESSIONNEL' | 'COMPLEMENTAIRE';
 
 export const GROUPES_MATIERE: { valeur: GroupeMatiere; libelle: string }[] = [
   { valeur: 'LITTERAIRE', libelle: 'Matières littéraires' },
   { valeur: 'SCIENTIFIQUE', libelle: 'Matières scientifiques' },
+  { valeur: 'PROFESSIONNEL', libelle: 'Matières professionnelles (technique)' },
   { valeur: 'COMPLEMENTAIRE', libelle: 'Matières complémentaires' }
 ];
 

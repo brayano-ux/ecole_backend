@@ -83,7 +83,11 @@
   <div class="space-y-6">
     <!-- Carte d'identité du bulletin -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-5 sm:px-8">
+      <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-5 sm:px-8 flex items-center gap-4">
+        @if (b.photo) {
+          <img [src]="b.photo" alt="Photo de l'élève" class="w-16 h-20 object-cover rounded-lg border-2 border-white/70 shrink-0" />
+        }
+        <div>
         <h2 class="text-xl font-bold text-white">{{ b.eleveNomComplet }}</h2>
         <p class="mt-1 text-indigo-100 text-sm flex flex-wrap gap-x-4 gap-y-1">
             <span class="inline-flex items-center gap-1">
@@ -111,6 +115,7 @@
               {{ b.anneeScolaire }}
             </span>
         </p>
+        </div>
       </div>
 
       <!-- Tableau des matières -->
@@ -151,18 +156,19 @@
               <td class="px-2 py-2">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
                       [ngClass]="{
-                        'bg-emerald-50 text-emerald-700': m.note >= 14,
-                        'bg-amber-50 text-amber-700': m.note >= 10 && m.note < 14,
-                        'bg-red-50 text-red-700': m.note < 10
-                      }">{{ m.note }}</span>
+                        'bg-emerald-50 text-emerald-700': m.note !== null && m.note >= 14,
+                        'bg-amber-50 text-amber-700': m.note !== null && m.note >= 10 && m.note < 14,
+                        'bg-red-50 text-red-700': m.note !== null && m.note < 10,
+                        'bg-slate-100 text-slate-500': m.note === null
+                      }">{{ m.note ?? '/' }}</span>
               </td>
               <td class="px-2 py-2">{{ m.coefficient }}</td>
-              <td class="px-2 py-2 font-medium">{{ m.total }}</td>
+              <td class="px-2 py-2 font-medium">{{ m.total ?? '/' }}</td>
               <td class="px-2 py-2 whitespace-nowrap">{{ rangTexte(m.rang, b.sexe) }}</td>
               <td class="px-2 py-2 font-semibold">{{ m.cote }}</td>
               <td class="px-2 py-2">{{ m.moyenneMin }}</td>
               <td class="px-2 py-2">{{ m.moyenneMax }}</td>
-              <td class="px-2 py-2 text-xs">{{ m.observation }}</td>
+              <td class="px-2 py-2 text-xs">{{ m.note === null ? m.appreciation : m.observation }}</td>
             </tr>
             }
             <tr class="bg-slate-50 text-xs font-semibold">
@@ -272,6 +278,9 @@
           <label class="flex items-center gap-2 text-sm text-slate-700 pb-2.5">
             <input type="checkbox" class="w-4 h-4 accent-indigo-600" formControlName="blameConduite" /> Blâme conduite
           </label>
+          <label class="flex items-center gap-2 text-sm text-slate-700 pb-2.5">
+            <input type="checkbox" class="w-4 h-4 accent-indigo-600" formControlName="exclusionDefinitive" /> Exclusion définitive
+          </label>
         </div>
         <p class="text-xs text-slate-500 -mt-3">Tableau d'honneur, encouragements, félicitations, avertissement et blâme de travail sont calculés d'après la moyenne (seuils dans « Établissement »).</p>
 
@@ -298,7 +307,13 @@
       </form>
 
       @if (infoMessage) { <div class="mt-4 alerte-succes">{{ infoMessage }}</div> }
-      <div class="mt-6 flex justify-end gap-3">
+      <div class="mt-6 flex flex-wrap justify-end items-center gap-3">
+        <div class="flex items-center gap-2 mr-auto">
+          <label for="modeleIndiv" class="text-sm font-medium text-slate-700">Modèle</label>
+          <select id="modeleIndiv" [formControl]="modele" class="champ !w-auto">
+            @for (m of modeles; track m.valeur) { <option [value]="m.valeur">{{ m.libelle }}</option> }
+          </select>
+        </div>
         <button (click)="enregistrerInfos()" class="btn-secondaire">Enregistrer sans PDF</button>
         <button (click)="telechargerPdf()" [disabled]="generatingPdf"
                 class="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-300 disabled:cursor-not-allowed rounded-xl shadow-sm shadow-indigo-200 transition-all">
@@ -326,7 +341,7 @@
   </h2>
 
   <form [formGroup]="classeForm" (ngSubmit)="genererBulletinsClasse()" novalidate>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-5 mb-6">
 
       <!-- Sélecteur de Classe -->
       <div class="flex flex-col gap-1.5">
@@ -356,6 +371,15 @@
               </optgroup>
             }
             <option value="Annuel">Bulletin annuel (3 trimestres)</option>
+        </select>
+      </div>
+
+      <!-- Modèle de bulletin -->
+      <div class="flex flex-col gap-1.5">
+        <label for="modeleLot" class="text-sm font-medium text-slate-700">Modèle de bulletin</label>
+        <select id="modeleLot" [formControl]="modele"
+                class="w-full px-3.5 py-2.5 text-slate-800 bg-slate-50 border border-slate-300 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer">
+          @for (m of modeles; track m.valeur) { <option [value]="m.valeur">{{ m.libelle }}</option> }
         </select>
       </div>
 

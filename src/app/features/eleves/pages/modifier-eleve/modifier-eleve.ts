@@ -3,11 +3,14 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { EleveService } from '../../services/eleve';
+import { PhotoEleve } from '../../components/photo-eleve/photo-eleve';
+import { Observable, of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-modifier-eleve',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, PhotoEleve],
   templateUrl: './modifier-eleve.html',
   styleUrl: './modifier-eleve.css',
 })
@@ -21,6 +24,8 @@ export class ModifierEleve implements OnInit {
   loading = signal(true);
   saving = false;
   errorMessage = '';
+  photo = signal<string | null>(null);
+  private photoInitiale: string | null = null;
 
   eleveForm = this.fb.nonNullable.group({
     nom: ['', Validators.required],
@@ -35,6 +40,13 @@ export class ModifierEleve implements OnInit {
 
   ngOnInit() {
     this.eleveId = Number(this.route.snapshot.paramMap.get('id'));
+    if (this.route.snapshot.queryParamMap.get('photo') === 'echec') {
+      this.errorMessage = "L'élève a été créé mais sa photo n'a pas pu être envoyée. Choisissez-la à nouveau puis enregistrez.";
+    }
+    this.eleveService.getPhoto(this.eleveId).subscribe({
+      next: (p) => { this.photoInitiale = p.image; this.photo.set(p.image); },
+      error: () => {}
+    });
 
     this.eleveService.getById(this.eleveId).subscribe({
       next: (eleve) => {
@@ -52,13 +64,23 @@ export class ModifierEleve implements OnInit {
     if (this.eleveForm.invalid) return;
 
     this.saving = true;
-    this.eleveService.update(this.eleveId, this.eleveForm.getRawValue()).subscribe({
+    this.errorMessage = '';
+    this.eleveService.update(this.eleveId, this.eleveForm.getRawValue()).pipe(
+      switchMap(() => this.enregistrerPhoto())
+    ).subscribe({
       next: () => this.router.navigate(['/dashboard/eleves']),
       error: (err) => {
         this.saving = false;
         this.errorMessage = messageErreur(err, "Échec de la mise à jour.");
       }
     });
+  }
+
+  /** Envoie la photo seulement si elle a changé. */
+  private enregistrerPhoto(): Observable<unknown> {
+    const photo = this.photo();
+    if (photo === this.photoInitiale) return of(null);
+    return photo ? this.eleveService.enregistrerPhoto(this.eleveId, photo) : this.eleveService.supprimerPhoto(this.eleveId);
   }
 
   annuler() {

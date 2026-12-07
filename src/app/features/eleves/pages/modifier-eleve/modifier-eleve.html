@@ -6,6 +6,10 @@
 <p>Chargement...</p>
 } @else {
 <form class="form-card" [formGroup]="eleveForm" (ngSubmit)="onSubmit()" novalidate>
+  <div class="field-group" style="margin-bottom: 1rem">
+    <label>Photo d'identité</label>
+    <app-photo-eleve [photo]="photo()" (photoChange)="photo.set($event)" />
+  </div>
   <div class="form-row">
     <div class="field-group">
       <label for="nom">Nom</label>

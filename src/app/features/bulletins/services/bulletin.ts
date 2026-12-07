@@ -13,8 +13,8 @@ export class BulletinService {
     const params = { eleveId: eleveId.toString(), trimestre, anneeScolaire };
     return this.http.get<Bulletin>(this.apiUrl, { params });
   }
-  genererPdfClasse(classeId: number, trimestre: string, anneeScolaire: string): Observable<Blob> {
-    const params = { trimestre, anneeScolaire };
+  genererPdfClasse(classeId: number, trimestre: string, anneeScolaire: string, modele = 'GENERAL'): Observable<Blob> {
+    const params = { trimestre, anneeScolaire, modele };
     return this.http.get(`${this.apiUrl}/classe/${classeId}/pdf-lot`, { params, responseType: 'blob' });
   }
   genererPdf(request: CompletBulletinRequest): Observable<Blob> {

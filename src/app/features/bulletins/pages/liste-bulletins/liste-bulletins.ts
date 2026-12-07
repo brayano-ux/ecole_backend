@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { BulletinService } from '../../services/bulletin';
 import { EleveService } from '../../../eleves/services/eleve';
@@ -9,7 +9,7 @@ import { TokenService } from '../../../../core/services/token';
 import { Eleve } from '../../../../core/models/eleve';
 import { Classe } from '../../../../core/models/classe';
 import { AnneeScolaire, TRIMESTRES, SEQUENCES_PAR_TRIMESTRE } from '../../../../core/models/annee-scolaire';
-import { Bulletin, BulletinInfos, DECISIONS_FIN_ANNEE, LigneDecision } from '../../../../core/models/bulletin';
+import { Bulletin, BulletinInfos, DECISIONS_FIN_ANNEE, LigneDecision, MODELES_BULLETIN, ModeleBulletin } from '../../../../core/models/bulletin';
 import { messageErreur, messageErreurBlob, telechargerBlob } from '../../../../core/utils/erreur';
 
 @Component({
@@ -61,8 +61,15 @@ export default class ListeBulletins implements OnInit {
     exclusionJours: [0, Validators.min(0)],
     consignesHeures: [0, Validators.min(0)],
     avertissementConduite: [false],
-    blameConduite: [false]
+    blameConduite: [false],
+    exclusionDefinitive: [false]
   });
+
+  /** Modèle du PDF (général ou technique), commun au bulletin individuel et à la classe ; mémorisé sur ce poste. */
+  modeles = MODELES_BULLETIN;
+  modele = new FormControl<ModeleBulletin>(
+    localStorage.getItem('modeleBulletin') === 'TECHNIQUE' ? 'TECHNIQUE' : 'GENERAL', { nonNullable: true });
+  private memoModele = this.modele.valueChanges.subscribe(v => localStorage.setItem('modeleBulletin', v));
 
   /** « 1er », « 1re », « 15e » */
   rangTexte(rang: number | null | undefined, sexe?: string): string {
@@ -153,7 +160,8 @@ export default class ListeBulletins implements OnInit {
           exclusionJours: inf.exclusionJours ?? 0,
           consignesHeures: inf.consignesHeures ?? 0,
           avertissementConduite: !!inf.avertissementConduite,
-          blameConduite: !!inf.blameConduite
+          blameConduite: !!inf.blameConduite,
+          exclusionDefinitive: !!inf.exclusionDefinitive
         });
       },
       error: () => {}
@@ -174,7 +182,9 @@ export default class ListeBulletins implements OnInit {
       exclusionJours: c.exclusionJours ?? 0,
       consignesHeures: c.consignesHeures ?? 0,
       avertissementConduite: !!c.avertissementConduite,
-      blameConduite: !!c.blameConduite
+      blameConduite: !!c.blameConduite,
+      exclusionDefinitive: !!c.exclusionDefinitive,
+      modele: this.modele.value
     };
   }
 
@@ -209,7 +219,7 @@ export default class ListeBulletins implements OnInit {
     const { classeId, trimestre, anneeScolaire } = this.classeForm.getRawValue();
     this.generatingZip = true;
     this.errorMessage = '';
-    this.bulletinService.genererPdfClasse(Number(classeId), trimestre, anneeScolaire).subscribe({
+    this.bulletinService.genererPdfClasse(Number(classeId), trimestre, anneeScolaire, this.modele.value).subscribe({
       next: (blob) => {
         const classe = this.classes().find(c => c.id === Number(classeId))?.nom ?? 'classe';
         telechargerBlob(blob, `bulletins-${classe}-${trimestre}.zip`.replace(/\s+/g, '-'));

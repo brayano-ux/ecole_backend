@@ -18,6 +18,7 @@ export class DetailsEleve implements OnInit {
   eleve = signal<Eleve | null>(null);
   loading = signal(true);
   errorMessage = signal('');
+  photo = signal<string | null>(null);
 
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -26,6 +27,9 @@ export class DetailsEleve implements OnInit {
       next: (data) => {
         this.eleve.set(data);
         this.loading.set(false);
+        if (data.aPhoto) {
+          this.eleveService.getPhoto(id).subscribe({ next: (p) => this.photo.set(p.image), error: () => {} });
+        }
       },
       error: (err) => {
         this.errorMessage.set(messageErreur(err, "Impossible de charger cet élève."));

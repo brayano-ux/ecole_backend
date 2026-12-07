@@ -21,6 +21,14 @@
 
     <div class="p-6 sm:p-8 space-y-6">
 
+      <!-- Section: Photo -->
+      <div>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">Photo d'identité</h2>
+        <app-photo-eleve [photo]="photo()" (photoChange)="photo.set($event)" />
+      </div>
+
+      <hr class="border-slate-200/80" />
+
       <!-- Section: Informations Personnelles -->
       <div>
         <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">Informations de l'élève</h2>

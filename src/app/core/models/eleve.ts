@@ -8,6 +8,8 @@ export interface Eleve {
   telephoneParent: string;
   matricule: string;
   lieuNaissance: string;
+  /** L'élève a une photo */
+  aPhoto?: boolean | null;
 }
 
-export type EleveRequest = Omit<Eleve, 'id'>;
+export type EleveRequest = Omit<Eleve, 'id' | 'aPhoto'>;
