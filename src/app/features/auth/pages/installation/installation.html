@@ -6,11 +6,20 @@
           <i class="fa-solid fa-graduation-cap text-xl"></i>
         </div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bienvenue dans École Numérique</h1>
-        <p class="mt-1.5 text-sm text-slate-500">Premier lancement : indiquez votre établissement et créez le compte administrateur de ce poste.</p>
+        @if (!surAutrePoste()) {
+        <p class="mt-1.5 text-sm text-slate-500">Premier lancement : indiquez votre établissement et créez le compte administrateur.</p>
+        }
       </header>
 
       @if (errorMessage()) { <div class="alerte-erreur" role="alert">{{ errorMessage() }}</div> }
 
+      @if (surAutrePoste()) {
+      <div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-sky-800 text-sm space-y-2">
+        <p class="font-semibold">Le serveur de l'école n'est pas encore configuré.</p>
+        <p>La première configuration (nom de l'établissement et compte administrateur) se fait sur le PC serveur :
+          ouvrez « École Numérique » sur ce PC-là. Revenez ensuite ici pour vous connecter.</p>
+      </div>
+      } @else {
       <form [formGroup]="form" (ngSubmit)="installer()" novalidate class="space-y-6">
         <fieldset class="space-y-4">
           <legend class="text-sm font-semibold text-slate-900 mb-2">Établissement</legend>
@@ -53,6 +62,7 @@
 
         <button type="submit" class="btn-primaire w-full" [disabled]="enCours()">{{ enCours() ? 'Configuration...' : 'Commencer' }}</button>
       </form>
+      }
     </div>
   </div>
 </div>

@@ -7,8 +7,12 @@ import { environment } from '../../../../environments/environment';
 export interface EtatInstallation {
   /** Aucun compte n'existe encore : afficher l'écran de premier lancement */
   aInstaller: boolean;
-  /** Version installable (un poste, une base) */
+  /** Version installable (base intégrée) */
   modeBureau: boolean;
+  /** Serveur de l'école partagé par plusieurs postes */
+  modeServeur: boolean;
+  /** La première configuration peut se faire depuis ce poste (sur un serveur : seulement depuis le PC serveur) */
+  installationIci: boolean;
 }
 
 export interface InstallationRequest {

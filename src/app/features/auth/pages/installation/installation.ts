@@ -26,6 +26,8 @@ export class Installation implements OnInit {
 
   enCours = signal(false);
   errorMessage = signal('');
+  /** Poste du réseau : la première configuration se fait sur le PC serveur */
+  surAutrePoste = signal(false);
 
   form = this.fb.nonNullable.group({
     nomEtablissement: ['', Validators.required],
@@ -41,7 +43,10 @@ export class Installation implements OnInit {
   ngOnInit() {
     // Déjà configurée : retour à la connexion
     this.service.etat().subscribe({
-      next: e => { if (!e.aInstaller) this.router.navigate(['/login']); },
+      next: e => {
+        if (!e.aInstaller) this.router.navigate(['/login']);
+        else this.surAutrePoste.set(!e.installationIci);
+      },
       error: () => {}
     });
   }
