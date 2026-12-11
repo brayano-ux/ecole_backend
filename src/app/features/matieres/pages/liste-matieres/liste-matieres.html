@@ -21,10 +21,15 @@
         <input id="nom" type="text" formControlName="nom" placeholder="Ex : Mathématiques" class="champ" />
       </div>
       <div>
-        <label for="groupe" class="etiquette">Groupe sur le bulletin</label>
-        <select id="groupe" formControlName="groupe" class="champ">
+        <label for="groupe" class="etiquette">Groupe sur le bulletin <span class="text-rose-600">*</span></label>
+        <select id="groupe" formControlName="groupe" class="champ" required
+                [class.border-rose-400]="matiereForm.controls.groupe.invalid && matiereForm.controls.groupe.touched">
+          <option value="" disabled>— Choisir le groupe —</option>
           @for (g of groupes; track g.valeur) { <option [value]="g.valeur">{{ g.libelle }}</option> }
         </select>
+        @if (matiereForm.controls.groupe.invalid && matiereForm.controls.groupe.touched) {
+          <p class="mt-1 text-xs text-rose-600">Le groupe est obligatoire : il range la matière sur le bulletin.</p>
+        }
       </div>
     </div>
 

@@ -11,13 +11,18 @@ export interface Matiere {
   groupe?: GroupeMatiere;
 }
 
-export type GroupeMatiere = 'LITTERAIRE' | 'SCIENTIFIQUE' | 'PROFESSIONNEL' | 'COMPLEMENTAIRE';
+export type GroupeMatiere =
+  'GENERAL' | 'TECHNIQUE' | 'SCIENTIFIQUE' | 'PROFESSIONNEL' | 'COMPLEMENTAIRE' | 'DIVERS' | 'LITTERAIRE';
 
+/** Choix proposés à l'enregistrement d'une matière (obligatoire), dans l'ordre du bulletin. */
 export const GROUPES_MATIERE: { valeur: GroupeMatiere; libelle: string }[] = [
+  { valeur: 'GENERAL', libelle: 'Enseignement général' },
   { valeur: 'LITTERAIRE', libelle: 'Matières littéraires' },
   { valeur: 'SCIENTIFIQUE', libelle: 'Matières scientifiques' },
-  { valeur: 'PROFESSIONNEL', libelle: 'Matières professionnelles (technique)' },
-  { valeur: 'COMPLEMENTAIRE', libelle: 'Matières complémentaires' }
+  { valeur: 'TECHNIQUE', libelle: 'Enseignement technique' },
+  { valeur: 'PROFESSIONNEL', libelle: 'Enseignement professionnel' },
+  { valeur: 'COMPLEMENTAIRE', libelle: 'Matières complémentaires' },
+  { valeur: 'DIVERS', libelle: 'Divers' }
 ];
 
 export interface ClasseCoefficient {

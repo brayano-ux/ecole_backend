@@ -47,7 +47,7 @@ export class ListeMatieres implements OnInit {
 
   matiereForm = this.fb.nonNullable.group({
     nom: ['', Validators.required],
-    groupe: ['COMPLEMENTAIRE' as GroupeMatiere]
+    groupe: ['' as GroupeMatiere | '', Validators.required]
   });
 
   groupes = GROUPES_MATIERE;
@@ -105,19 +105,26 @@ export class ListeMatieres implements OnInit {
   modifier(m: Matiere) {
     this.enEdition = m.id;
     this.messages();
-    this.matiereForm.reset({ nom: m.nom, groupe: m.groupe ?? 'COMPLEMENTAIRE' });
+    this.matiereForm.reset({ nom: m.nom, groupe: m.groupe ?? '' });
     this.preparerLignes(m);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   annulerModification() {
     this.enEdition = null;
-    this.matiereForm.reset({ nom: '', groupe: 'COMPLEMENTAIRE' });
+    this.matiereForm.reset({ nom: '', groupe: '' });
     this.preparerLignes(null);
   }
 
   enregistrer() {
-    if (this.matiereForm.invalid) return;
+    if (this.matiereForm.invalid) {
+      this.successMessage = '';
+      this.matiereForm.markAllAsTouched();
+      this.errorMessage = this.matiereForm.controls.groupe.invalid
+        ? 'Choisissez le groupe de la matière (il apparaît sur le bulletin).'
+        : 'Indiquez le nom de la matière.';
+      return;
+    }
     this.messages();
     const choisies = this.lignes().filter(l => l.enseignee);
     if (this.classes().length > 0 && choisies.length === 0) {
@@ -133,7 +140,8 @@ export class ListeMatieres implements OnInit {
       classeId: l.classe.id, coefficient: Number(l.coefficient), enseignantId: l.enseignantId,
       competence: l.competence?.trim() || null
     }));
-    const { nom, groupe } = this.matiereForm.getRawValue();
+    const { nom } = this.matiereForm.getRawValue();
+    const groupe = this.matiereForm.getRawValue().groupe as GroupeMatiere;
     const id = this.enEdition;
     this.saving.set(true);
     const requete = id === null
